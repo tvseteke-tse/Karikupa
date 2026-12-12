@@ -142,9 +142,10 @@
         text-overflow: ellipsis;
     }
 
+    /* Oszlopszélességek: szélesebb Név (28%), keskenyebb Csapat (26%) */
     .col-rank  { width: 6%; }
-    .col-name  { width: 25%; }
-    .col-team  { width: 29%; }
+    .col-name  { width: 28%; }
+    .col-team  { width: 26%; }
     .col-total { width: 12%; }
     .col-teli  { width: 9.5%; }
     .col-tarol { width: 9.5%; }
@@ -334,7 +335,6 @@ function renderCurrentCategory() {
     wrapper.style.setProperty('--header-py', `${best.hpy}px`);
     wrapper.innerHTML = '';
 
-    // Bal -> Közép -> Jobb oszlop, mindegyik fentről lefelé a rangsorolt sorrendben
     for (let c = 0; c < cols; c++) {
         const startIdx = c * rowsPerCol;
         const slice = ranked.slice(startIdx, startIdx + rowsPerCol);
