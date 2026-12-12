@@ -2,25 +2,29 @@
 <html lang="hu">
 <head>
 <meta charset="UTF-8">
-<title>Karácsony kupa 2027. - Csapat Admin (4 fős)</title>
+<title>Karácsony kupa 2027. - Csapat Admin (1920x1080)</title>
 <style>
     * { box-sizing: border-box; }
-    body {
+    html, body {
+        width: 100vw;
+        height: 100vh;
         margin: 0;
-        padding: 20px;
+        padding: 0;
         background-color: #00122e;
         color: #ffffff;
         font-family: 'Segoe UI', Arial, sans-serif;
+        overflow: hidden;
     }
 
     .admin-container {
-        max-width: 1280px;
-        margin: 0 auto;
+        width: 100vw;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
         background: #001c47;
         border: 2px solid #0044aa;
-        border-radius: 10px;
-        padding: 20px;
-        box-shadow: 0 0 25px rgba(0, 50, 150, 0.5);
+        padding: 16px 24px;
+        box-shadow: inset 0 0 25px rgba(0, 50, 150, 0.5);
     }
 
     .top-bar {
@@ -30,14 +34,15 @@
         flex-wrap: wrap;
         gap: 12px;
         border-bottom: 2px solid #0044aa;
-        padding-bottom: 14px;
-        margin-bottom: 18px;
+        padding-bottom: 10px;
+        margin-bottom: 12px;
+        flex-shrink: 0;
     }
 
     h1 {
         margin: 0;
         color: #ffff00;
-        font-size: 1.6rem;
+        font-size: 1.55rem;
         text-transform: uppercase;
         letter-spacing: 1px;
     }
@@ -46,7 +51,7 @@
         display: flex;
         align-items: center;
         gap: 10px;
-        font-size: 0.9rem;
+        font-size: 0.92rem;
         color: #cbd5e1;
     }
 
@@ -62,21 +67,31 @@
         box-shadow: 0 0 8px #00ff66;
     }
 
+    .top-controls-panel {
+        background: rgba(0, 18, 46, 0.65);
+        border: 1px solid #003c99;
+        border-radius: 8px;
+        padding: 10px 16px;
+        margin-bottom: 12px;
+        flex-shrink: 0;
+    }
+
     .cat-bar {
         display: flex;
         gap: 8px;
         flex-wrap: wrap;
-        margin-bottom: 14px;
+        margin-bottom: 10px;
     }
 
     .cat-btn {
         background: #002b66;
         color: #ffffff;
         border: 1px solid #0044aa;
-        padding: 8px 14px;
+        padding: 6px 14px;
         border-radius: 6px;
         cursor: pointer;
         font-weight: bold;
+        font-size: 0.92rem;
     }
     .cat-btn.active {
         background: #0055ff;
@@ -84,21 +99,14 @@
         border-color: #ffff00;
     }
 
-    .panel {
-        background: rgba(0, 18, 46, 0.65);
-        border: 1px solid #003c99;
-        border-radius: 8px;
-        padding: 15px;
-        margin-bottom: 18px;
-    }
-
     .row-controls {
         display: flex;
         gap: 10px;
         flex-wrap: wrap;
         align-items: center;
-        margin-bottom: 12px;
+        margin-bottom: 8px;
     }
+    .row-controls:last-child { margin-bottom: 0; }
 
     input[type="text"],
     input[type="number"] {
@@ -106,25 +114,26 @@
         color: #ffffff;
         border: 1px solid #0055aa;
         border-radius: 5px;
-        padding: 6px 8px;
-        font-size: 0.92rem;
+        padding: 5px 8px;
+        font-size: 0.9rem;
     }
     input[type="number"] {
-        width: 82px;
+        width: 78px;
         text-align: right;
         font-family: 'Courier New', Courier, monospace;
     }
     input.team-name-input {
-        width: 240px;
+        width: 220px;
         color: #00ff66;
         font-weight: bold;
     }
     input.player-name-input {
-        width: 190px;
+        width: 100%;
+        min-width: 150px;
         color: #ffff00;
     }
     input.cat-title-input {
-        width: 300px;
+        width: 320px;
         color: #ffff00;
         font-weight: bold;
     }
@@ -133,11 +142,11 @@
         background: #003882;
         color: #ffffff;
         border: 1px solid #0066cc;
-        padding: 7px 14px;
+        padding: 6px 12px;
         border-radius: 5px;
         cursor: pointer;
         font-weight: bold;
-        font-size: 0.9rem;
+        font-size: 0.88rem;
     }
     button:hover { background: #0055ff; color: #ffff00; }
     button.btn-save { background: #007a3d; border-color: #00ff66; color: #ffffff; }
@@ -147,12 +156,46 @@
     button.btn-danger { background: #7a1414; border-color: #ff4d4d; }
     button.btn-danger:hover { background: #a31919; }
 
+    .teams-workspace {
+        flex-grow: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        background: rgba(0, 18, 46, 0.55);
+        border: 1px solid #003c99;
+        border-radius: 8px;
+        padding: 12px 16px;
+        overflow: hidden;
+    }
+
+    .add-team-bar {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        flex-wrap: wrap;
+        margin-bottom: 12px;
+        flex-shrink: 0;
+    }
+
+    .teams-grid {
+        flex-grow: 1;
+        min-height: 0;
+        overflow-y: auto;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+        align-content: start;
+        padding-right: 4px;
+    }
+
     .team-card {
-        background: rgba(0, 28, 71, 0.85);
+        background: rgba(0, 28, 71, 0.9);
         border: 1px solid #0044aa;
         border-radius: 8px;
-        padding: 14px;
-        margin-bottom: 14px;
+        padding: 12px 14px;
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
     }
 
     .team-header {
@@ -160,25 +203,32 @@
         justify-content: space-between;
         align-items: center;
         flex-wrap: wrap;
-        gap: 10px;
-        padding-bottom: 10px;
-        margin-bottom: 10px;
+        gap: 8px;
+        padding-bottom: 8px;
+        margin-bottom: 8px;
         border-bottom: 1px solid #003380;
+    }
+
+    .team-title-group {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
     }
 
     .team-summary {
         display: flex;
-        gap: 16px;
+        gap: 12px;
         align-items: center;
         flex-wrap: wrap;
         font-family: 'Courier New', Courier, monospace;
-        font-size: 0.95rem;
+        font-size: 0.9rem;
     }
     .team-summary span strong { color: #ffff00; }
-    .team-summary .sum-total { color: #00ff66; font-size: 1.05rem; font-weight: bold; }
+    .team-summary .sum-total { color: #00ff66; font-size: 1rem; font-weight: bold; }
 
     .match-badge {
-        font-size: 0.8rem;
+        font-size: 0.78rem;
         padding: 2px 8px;
         border-radius: 999px;
         background: rgba(0, 255, 102, 0.15);
@@ -197,13 +247,13 @@
         border-collapse: collapse;
     }
     th, td {
-        padding: 6px;
+        padding: 4px 5px;
         border-bottom: 1px solid #002b66;
         text-align: left;
     }
     th {
         color: #ffff00;
-        font-size: 0.85rem;
+        font-size: 0.82rem;
         background: #002255;
     }
     td.num-cell, th.num-cell { text-align: right; }
@@ -240,25 +290,23 @@
         </div>
     </div>
 
-    <div class="panel">
+    <div class="top-controls-panel">
         <div class="cat-bar" id="catBar"></div>
         <div class="row-controls">
             <input type="text" id="newCatName" placeholder="Új kategória neve (pl. Felnőtt Csapat)">
             <button onclick="addCategory()">+ Új kategória</button>
             <button class="btn-danger" onclick="deleteCurrentCategory()">Aktuális kategória törlése</button>
-        </div>
-        <div class="row-controls" style="margin-bottom: 0;">
-            <label for="catTitleInput">Kijelző címe:</label>
+            <span style="margin-left: 12px;">Kijelző címe:</span>
             <input type="text" id="catTitleInput" class="cat-title-input" oninput="updateCurrentCategoryTitle(this.value)">
         </div>
     </div>
 
-    <div class="panel">
-        <div class="row-controls">
+    <div class="teams-workspace">
+        <div class="add-team-bar">
             <input type="text" id="newTeamName" class="team-name-input" placeholder="Új 4 fős csapat neve">
             <button onclick="addTeam()">+ Csapat hozzáadása (4 fő)</button>
         </div>
-        <div id="teamsContainer"></div>
+        <div class="teams-grid" id="teamsContainer"></div>
     </div>
 </div>
 
@@ -587,7 +635,6 @@ function addTeam() {
         applyEgyeniToTeam(teamObj);
     }
 
-    // Újonnan hozzáadott csapat mindig az elejére kerül
     teams.unshift(teamObj);
     nameEl.value = '';
     renderTeamsList();
@@ -651,34 +698,34 @@ function renderTeamsList() {
             const pTotal = (Number(p.teli) || 0) + (Number(p.tarol) || 0);
             return `
                 <tr>
-                    <td style="width: 45px;">${pIdx + 1}.</td>
+                    <td style="width: 34px;">${pIdx + 1}.</td>
                     <td><input type="text" class="player-name-input" value="${(p.name || '').replace(/"/g, '&quot;')}" onchange="updatePlayerField(${tIdx}, ${pIdx}, 'name', this.value); saveToFirebase();"></td>
                     <td class="num-cell"><input type="number" value="${p.teli || 0}" onchange="updatePlayerField(${tIdx}, ${pIdx}, 'teli', this.value); saveToFirebase();"></td>
                     <td class="num-cell"><input type="number" value="${p.tarol || 0}" onchange="updatePlayerField(${tIdx}, ${pIdx}, 'tarol', this.value); saveToFirebase();"></td>
                     <td class="num-cell"><input type="number" value="${p.ures || 0}" onchange="updatePlayerField(${tIdx}, ${pIdx}, 'ures', this.value); saveToFirebase();"></td>
-                    <td class="num-cell" style="font-family: 'Courier New', monospace; font-weight: bold; color: #ffff00;">${pTotal}</td>
+                    <td class="num-cell" style="width: 70px; font-family: 'Courier New', monospace; font-weight: bold; color: #ffff00;">${pTotal}</td>
                 </tr>
             `;
         }).join('');
 
         const badgeText = isInd
-            ? 'Egyéni induló (tiltott csapatba töltés)'
-            : (matchedCount > 0 ? `Egyéniben: ${matchedCount} fő egyezik` : 'Nincs egyéni egyezés');
+            ? 'Egyéni induló (tiltott)'
+            : (matchedCount > 0 ? `Egyéniben: ${matchedCount} fő` : 'Nincs egyezés');
 
         card.innerHTML = `
             <div class="team-header">
-                <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-                    <strong>${tIdx + 1}. Csapat:</strong>
+                <div class="team-title-group">
+                    <strong>${tIdx + 1}.</strong>
                     <input type="text" class="team-name-input" value="${(team.name || '').replace(/"/g, '&quot;')}" onchange="updateTeamName(${tIdx}, this.value); saveToFirebase();">
                     <span class="match-badge ${matchedCount > 0 ? '' : 'none'}">${badgeText}</span>
-                    <button class="btn-sync" onclick="loadTeamFromEgyeni(${tIdx})">Betöltés egyéniből</button>
+                    <button class="btn-sync" onclick="loadTeamFromEgyeni(${tIdx})">Egyéniből</button>
                 </div>
                 <div class="team-summary">
                     <span>Össz.: <strong class="sum-total">${sums.total}</strong></span>
                     <span>Teli: <strong>${sums.teli}</strong></span>
                     <span>Tarolás: <strong>${sums.tarol}</strong></span>
                     <span>Üres: <strong>${sums.ures}</strong></span>
-                    <button class="btn-danger" onclick="removeTeam(${tIdx})">Csapat törlése</button>
+                    <button class="btn-danger" onclick="removeTeam(${tIdx})">Törlés</button>
                 </div>
             </div>
             <table>
@@ -689,7 +736,7 @@ function renderTeamsList() {
                         <th class="num-cell">Teli</th>
                         <th class="num-cell">Tarolás</th>
                         <th class="num-cell">Üres</th>
-                        <th class="num-cell">Játékos Össz.</th>
+                        <th class="num-cell">Össz.</th>
                     </tr>
                 </thead>
                 <tbody>${playerRowsHTML}</tbody>
