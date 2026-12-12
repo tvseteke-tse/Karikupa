@@ -294,7 +294,11 @@ function normalizeTeamKey(name) {
     return String(name || '').trim().toLocaleLowerCase('hu').replace(/\s+/g, ' ');
 }
 
-// Egyéni adatok figyelése és csapatnév szerinti csoportosítása
+function isIndividualEntrantTeam(name) {
+    return normalizeTeamKey(name) === 'egyéni induló';
+}
+
+// Egyéni adatok figyelése és csapatnév szerinti csoportosítása ("Egyéni induló" kizárásával)
 egyeniDbRef.on('value', (snapshot) => {
     const val = snapshot.val() || {};
     const dataObj = val.data || {};
@@ -308,6 +312,7 @@ egyeniDbRef.on('value', (snapshot) => {
 
         for (const p of rawPlayers) {
             if (!p || !p.team) continue;
+            if (isIndividualEntrantTeam(p.team)) continue;
             const key = normalizeTeamKey(p.team);
             if (!key) continue;
             if (!map.has(key)) map.set(key, []);
@@ -325,7 +330,6 @@ egyeniDbRef.on('value', (snapshot) => {
         }
     }
 
-    // Csoportonként pontszám szerint rendezzük (Össz. -> Tarol -> Üres)
     for (const [key, list] of map.entries()) {
         list.sort((a, b) => {
             if (b.total !== a.total) return b.total - a.total;
@@ -391,6 +395,7 @@ function normalizeTeam4(rawTeam) {
 }
 
 function applyEgyeniToTeam(team) {
+    if (!team || isIndividualEntrantTeam(team.name)) return false;
     const key = normalizeTeamKey(team.name);
     const matched = egyeniPlayersByTeam.get(key) || [];
     if (matched.length === 0) return false;
@@ -422,6 +427,11 @@ function loadTeamFromEgyeni(teamIdx) {
     const team = teams[teamIdx];
     if (!team) return;
 
+    if (isIndividualEntrantTeam(team.name)) {
+        alert('"Egyéni induló" névvel nem tölthetők be eredmények csapatba.');
+        return;
+    }
+
     const ok = applyEgyeniToTeam(team);
     if (!ok) {
         alert(`Nem található egyéni eredmény "${team.name}" csapatnévvel az egyéni ranglistában.`);
@@ -438,13 +448,13 @@ function importAllMatchingTeams() {
     let updatedCount = 0;
 
     teams.forEach(team => {
-        if (applyEgyeniToTeam(team)) {
+        if (!isIndividualEntrantTeam(team.name) && applyEgyeniToTeam(team)) {
             updatedCount++;
         }
     });
 
     if (updatedCount === 0) {
-        alert('Egyetlen csapatnévre sem találtam egyező egyéni játékosadatot.');
+        alert('Egyetlen betölthető csapatnévre sem találtam egyező egyéni játékosadatot.');
         return;
     }
 
@@ -574,8 +584,9 @@ function addTeam() {
         ...calcTeamSums(players)
     };
 
-    // Ha már van egyező név az egyéni ranglistában, azonnal be is töltjük
-    applyEgyeniToTeam(teamObj);
+    if (!isIndividualEntrantTeam(teamObj.name)) {
+        applyEgyeniToTeam(teamObj);
+    }
 
     teams.push(teamObj);
     nameEl.value = '';
@@ -629,8 +640,9 @@ function renderTeamsList() {
         team.tarol = sums.tarol;
         team.ures = sums.ures;
 
+        const isInd = isIndividualEntrantTeam(team.name);
         const matchKey = normalizeTeamKey(team.name);
-        const matchedCount = (egyeniPlayersByTeam.get(matchKey) || []).length;
+        const matchedCount = isInd ? 0 : (egyeniPlayersByTeam.get(matchKey) || []).length;
 
         const card = document.createElement('div');
         card.className = 'team-card';
@@ -649,14 +661,16 @@ function renderTeamsList() {
             `;
         }).join('');
 
+        const badgeText = isInd
+            ? 'Egyéni induló (tiltott csapatba töltés)'
+            : (matchedCount > 0 ? `Egyéniben: ${matchedCount} fő egyezik` : 'Nincs egyéni egyezés');
+
         card.innerHTML = `
             <div class="team-header">
                 <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
                     <strong>${tIdx + 1}. Csapat:</strong>
                     <input type="text" class="team-name-input" value="${(team.name || '').replace(/"/g, '&quot;')}" onchange="updateTeamName(${tIdx}, this.value); saveToFirebase();">
-                    <span class="match-badge ${matchedCount > 0 ? '' : 'none'}">
-                        ${matchedCount > 0 ? `Egyéniben: ${matchedCount} fő egyezik` : 'Nincs egyéni egyezés'}
-                    </span>
+                    <span class="match-badge ${matchedCount > 0 ? '' : 'none'}">${badgeText}</span>
                     <button class="btn-sync" onclick="loadTeamFromEgyeni(${tIdx})">Betöltés egyéniből</button>
                 </div>
                 <div class="team-summary">
