@@ -2,7 +2,7 @@
 <html lang="hu">
 <head>
 <meta charset="UTF-8">
-<title>Karácsony kupa 2026. - Élő Ranglista</title>
+<title>Karácsony kupa 2027. - Élő Ranglista</title>
 <style>
     * { box-sizing: border-box; }
     html, body {
@@ -196,7 +196,7 @@
             </div>
             <button class="fullscreen-btn" onclick="toggleFullScreen()">Teljes képernyő</button>
         </div>
-        <h1 id="boardTitle">KARÁCSONY KUPA 2026.</h1>
+        <h1 id="boardTitle">KARÁCSONY KUPA 2027.</h1>
         <div class="header-right" id="clockDisplay">00:00</div>
     </header>
 
@@ -390,3 +390,92 @@ function renderCurrentCategory() {
                     bestHeaderFontSize = hfs;
                     bestHeaderPadding = hpy;
                 }
+            }
+        }
+    }
+
+    // Ha nagyon sok a sor, kényszerítsük ki a több oszlopot
+    if (totalCount > 24 && bestCols === 1) bestCols = 2;
+    if (totalCount > 40 && bestCols === 2) bestCols = 3;
+
+    const rowsPerCol = Math.ceil(totalCount / bestCols);
+    const wrapper = document.getElementById('columnsWrapper');
+    wrapper.style.gridTemplateColumns = `repeat(${bestCols}, minmax(0, 1fr))`;
+    wrapper.innerHTML = '';
+
+    let rankCounter = 1;
+    let processedPlayers = sorted.map((player, index) => {
+        if (index > 0) {
+            const prev = sorted[index - 1];
+            if (player.total !== prev.total || player.tarol !== prev.tarol || player.ures !== prev.ures) {
+                rankCounter = index + 1;
+            }
+        }
+        return { ...player, rank: rankCounter };
+    });
+
+    for (let c = 0; c < bestCols; c++) {
+        const colPlayers = processedPlayers.slice(c * rowsPerCol, (c + 1) * rowsPerCol);
+        if (colPlayers.length === 0 && bestCols > 1) continue;
+
+        const panel = document.createElement('div');
+        panel.className = 'column-panel';
+
+        const table = document.createElement('table');
+        table.style.setProperty('--row-font-size', `${bestFontSize}px`);
+        table.style.setProperty('--row-padding-y', `${bestPaddingY}px`);
+        table.style.setProperty('--header-font-size', `${bestHeaderFontSize}px`);
+        table.style.setProperty('--header-padding', `${bestHeaderPadding}px`);
+
+        table.innerHTML = `
+            <colgroup>
+                <col class="col-rank">
+                <col class="col-name">
+                <col class="col-team">
+                <col class="col-total">
+                <col class="col-teli">
+                <col class="col-tarol">
+                <col class="col-ures">
+            </colgroup>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Név</th>
+                    <th>Csapat</th>
+                    <th>Össz.</th>
+                    <th>Teli</th>
+                    <th>Tarol</th>
+                    <th>Üres</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        `;
+
+        const tbody = table.querySelector('tbody');
+        colPlayers.forEach(player => {
+            const tr = document.createElement('tr');
+            if (player.rank <= 3 && player.total > 0) tr.className = 'top3';
+
+            tr.innerHTML = `
+                <td class="rank-col">${player.rank}.</td>
+                <td class="col-name" title="${player.name || '-'}">${player.name || '-'}</td>
+                <td class="col-team" title="${player.team || '-'}">${player.team || '-'}</td>
+                <td class="col-total ${getTotalColorClass(player.total)}">${player.total || 0}</td>
+                <td class="col-teli">${player.teli || 0}</td>
+                <td class="col-tarol">${player.tarol || 0}</td>
+                <td class="col-ures ${getUresColorClass(player.ures)}">${player.ures || 0}</td>
+            `;
+            tbody.appendChild(tr);
+        });
+
+        panel.appendChild(table);
+        wrapper.appendChild(panel);
+    }
+}
+
+window.addEventListener('resize', () => {
+    renderCurrentCategory();
+});
+</script>
+</body>
+</html>
