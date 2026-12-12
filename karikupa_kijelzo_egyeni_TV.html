@@ -151,7 +151,6 @@
         text-overflow: ellipsis;
     }
 
-    /* Oszlopszélességek: szélesebb Név (28%), keskenyebb Csapat (26%) */
     .col-rank  { width: 6%; }
     .col-name  { width: 28%; }
     .col-team  { width: 26%; }
@@ -310,16 +309,31 @@ document.addEventListener('keydown', (e) => {
 });
 
 function getTotalColorClass(val) {
-    if (val === 0) return '';
-    if (val > 600) return 'color-green';
-    if (val < 500) return 'color-red';
+    const num = Number(val) || 0;
+    if (num === 0) return '';
+    if (num > 600) return 'color-green';
+    if (num < 500) return 'color-red';
     return 'color-yellow';
 }
 
 function getUresColorClass(val) {
-    if (val === 0) return 'color-green';
-    if (val <= 5) return 'color-yellow';
+    const num = Number(val) || 0;
+    if (num === 0) return 'color-green';
+    if (num <= 5) return 'color-yellow';
     return 'color-red';
+}
+
+function fillColumnsSequentially(ranked, maxRowsPerCol, cols = 3) {
+    const buckets = Array.from({ length: cols }, () => []);
+    let colIdx = 0;
+
+    for (const player of ranked) {
+        while (colIdx < cols - 1 && buckets[colIdx].length >= maxRowsPerCol) {
+            colIdx++;
+        }
+        buckets[colIdx].push(player);
+    }
+    return buckets;
 }
 
 function renderCurrentCategory() {
@@ -329,18 +343,28 @@ function renderCurrentCategory() {
     document.getElementById('boardTitle').innerText = (cat.title || (catMeta && catMeta.name) || 'KARÁCSONY KUPA 2027.').toUpperCase();
 
     const rawPlayers = Array.isArray(cat.players) ? cat.players : (cat.players ? Object.values(cat.players) : []);
-    const sorted = [...rawPlayers].filter(Boolean).sort((a, b) => {
-        if ((b.total || 0) !== (a.total || 0)) return (b.total || 0) - (a.total || 0);
-        if ((b.tarol || 0) !== (a.tarol || 0)) return (b.tarol || 0) - (a.tarol || 0);
-        if ((a.ures || 0) !== (b.ures || 0)) return (a.ures || 0) - (b.ures || 0);
-        return 0;
-    });
+
+    const sorted = [...rawPlayers]
+        .filter(Boolean)
+        .map(p => ({
+            ...p,
+            totalNum: Number(p.total) || 0,
+            teliNum: Number(p.teli) || 0,
+            tarolNum: Number(p.tarol) || 0,
+            uresNum: Number(p.ures) || 0
+        }))
+        .sort((a, b) => {
+            if (b.totalNum !== a.totalNum) return b.totalNum - a.totalNum;
+            if (b.tarolNum !== a.tarolNum) return b.tarolNum - a.tarolNum;
+            if (a.uresNum !== b.uresNum) return a.uresNum - b.uresNum;
+            return String(a.name || '').localeCompare(String(b.name || ''), 'hu');
+        });
 
     let currentRank = 1;
     const ranked = sorted.map((player, index) => {
         if (index > 0) {
             const prev = sorted[index - 1];
-            if (player.total !== prev.total || player.tarol !== prev.tarol || player.ures !== prev.ures) {
+            if (player.totalNum !== prev.totalNum || player.tarolNum !== prev.tarolNum || player.uresNum !== prev.uresNum) {
                 currentRank = index + 1;
             }
         }
@@ -348,12 +372,13 @@ function renderCurrentCategory() {
     });
 
     const contentArea = document.getElementById('contentArea');
-    const availH = contentArea.clientHeight;
+    const availH = Math.max(120, contentArea.clientHeight);
     const totalCount = ranked.length;
     const cols = 3;
-    const rowsPerCol = Math.max(1, Math.ceil(totalCount / cols));
 
-    let best = { fs: 16, py: 5, hfs: 14, hpy: 5 };
+    // Olyan legnagyobb betűméretet (fs) keresünk, amellyel az összes játékos elfér 3 oszlopban,
+    // úgy, hogy először a bal oszlop telik meg, aztán a középső, végül a jobb.
+    let best = { fs: 16, py: 5, hfs: 14, hpy: 5, maxRowsPerCol: Math.max(1, Math.ceil(totalCount / cols)) };
     let found = false;
 
     for (let fs = 22; fs >= 8; fs -= 0.5) {
@@ -363,16 +388,26 @@ function renderCurrentCategory() {
         const rowH = fs * 1.25 + py * 2 + 1;
         const headH = hfs * 1.25 + hpy * 2 + 2;
 
-        if (headH + rowsPerCol * rowH <= availH) {
-            best = { fs, py, hfs, hpy };
+        const maxRowsPerCol = Math.max(1, Math.floor((availH - headH) / rowH));
+        if (maxRowsPerCol * cols >= totalCount) {
+            best = { fs, py, hfs, hpy, maxRowsPerCol };
             found = true;
             break;
         }
     }
 
     if (!found) {
-        best = { fs: 8, py: 1.5, hfs: 9, hpy: 2.5 };
+        const fs = 8;
+        const py = 1.5;
+        const hfs = 9;
+        const hpy = 2.5;
+        const rowH = fs * 1.25 + py * 2 + 1;
+        const headH = hfs * 1.25 + hpy * 2 + 2;
+        const maxRowsPerCol = Math.max(1, Math.floor((availH - headH) / rowH));
+        best = { fs, py, hfs, hpy, maxRowsPerCol };
     }
+
+    const columns = fillColumnsSequentially(ranked, best.maxRowsPerCol, cols);
 
     const wrapper = document.getElementById('columnsWrapper');
     wrapper.style.setProperty('--row-fs', `${best.fs}px`);
@@ -382,21 +417,20 @@ function renderCurrentCategory() {
     wrapper.innerHTML = '';
 
     for (let c = 0; c < cols; c++) {
-        const startIdx = c * rowsPerCol;
-        const slice = ranked.slice(startIdx, startIdx + rowsPerCol);
+        const slice = columns[c] || [];
 
         const panel = document.createElement('div');
         panel.className = 'column-panel';
 
         const rowsHTML = slice.map(player => `
-            <tr class="${player.rank <= 3 && player.total > 0 ? 'top3' : ''}">
+            <tr class="${player.rank <= 3 && player.totalNum > 0 ? 'top3' : ''}">
                 <td class="rank-col">${player.rank}.</td>
                 <td class="name-col">${player.name || '-'}</td>
                 <td class="team-col">${player.team || '-'}</td>
-                <td class="total-col ${getTotalColorClass(player.total)}">${player.total || 0}</td>
-                <td class="stat-col">${player.teli || 0}</td>
-                <td class="stat-col">${player.tarol || 0}</td>
-                <td class="stat-col ${getUresColorClass(player.ures)}">${player.ures || 0}</td>
+                <td class="total-col ${getTotalColorClass(player.totalNum)}">${player.totalNum}</td>
+                <td class="stat-col">${player.teliNum}</td>
+                <td class="stat-col">${player.tarolNum}</td>
+                <td class="stat-col ${getUresColorClass(player.uresNum)}">${player.uresNum}</td>
             </tr>
         `).join('');
 
