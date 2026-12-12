@@ -40,7 +40,7 @@
         display: flex;
         align-items: center;
         gap: 10px;
-        min-width: 220px;
+        min-width: 320px;
     }
 
     .status-dot {
@@ -50,13 +50,15 @@
         background-color: #ff3333;
         box-shadow: 0 0 8px #ff3333;
         display: inline-block;
+        flex-shrink: 0;
     }
     .status-dot.connected {
         background-color: #00ff66;
         box-shadow: 0 0 8px #00ff66;
     }
 
-    .fullscreen-btn {
+    .fullscreen-btn,
+    .cat-switch-btn {
         background: #002b66;
         color: #ffffff;
         border: 1px solid #0044aa;
@@ -65,8 +67,15 @@
         cursor: pointer;
         font-size: 0.85rem;
         font-weight: bold;
+        transition: all 0.15s ease;
+        white-space: nowrap;
     }
-    .fullscreen-btn:hover { background: #0055ff; color: #ffff00; }
+    .fullscreen-btn:hover,
+    .cat-switch-btn:hover {
+        background: #0055ff;
+        color: #ffff00;
+        border-color: #ffff00;
+    }
 
     h1 {
         text-align: center;
@@ -175,6 +184,7 @@
         <div class="header-left">
             <span class="status-dot" id="statusDot"></span>
             <button class="fullscreen-btn" onclick="toggleFullScreen()">Teljes képernyő</button>
+            <button class="cat-switch-btn" id="catSwitchBtn" onclick="nextCategory()">Kategória →</button>
         </div>
         <h1 id="boardTitle">KARÁCSONY KUPA 2027.</h1>
         <div class="header-right" id="clockDisplay">00:00</div>
@@ -200,6 +210,7 @@ const db = firebase.database();
 let activeCatId = '';
 let categories = [];
 let categoriesData = {};
+let autoRotateTimer = null;
 
 function updateClock() {
     const now = new Date();
@@ -239,28 +250,62 @@ db.ref('karikupa_egyeni').on('value', (snapshot) => {
                 activeCatId = categories[0].id;
             }
         }
+        updateCategoryButton();
         renderCurrentCategory();
     }
 });
 
-setInterval(() => {
+function updateCategoryButton() {
+    const btn = document.getElementById('catSwitchBtn');
+    if (!btn) return;
+    if (categories.length <= 1) {
+        btn.innerText = 'Kategória →';
+        return;
+    }
+    const idx = categories.findIndex(c => c.id === activeCatId);
+    const nextIdx = (idx + 1) % categories.length;
+    btn.innerText = `${idx + 1}/${categories.length} · Következő →`;
+    btn.title = `Következő kategória: ${categories[nextIdx].name}`;
+}
+
+function nextCategory() {
     if (categories.length > 1) {
         const idx = categories.findIndex(c => c.id === activeCatId);
         const nextIdx = (idx + 1) % categories.length;
         activeCatId = categories[nextIdx].id;
+        updateCategoryButton();
         renderCurrentCategory();
+        startAutoRotate();
     }
-}, 60000);
+}
+
+function startAutoRotate() {
+    if (autoRotateTimer) clearInterval(autoRotateTimer);
+    autoRotateTimer = setInterval(() => {
+        if (categories.length > 1) {
+            const idx = categories.findIndex(c => c.id === activeCatId);
+            const nextIdx = (idx + 1) % categories.length;
+            activeCatId = categories[nextIdx].id;
+            updateCategoryButton();
+            renderCurrentCategory();
+        }
+    }, 60000);
+}
+startAutoRotate();
 
 document.addEventListener('keydown', (e) => {
     if (categories.length <= 1) return;
     const idx = categories.findIndex(c => c.id === activeCatId);
     if (e.key === 'ArrowRight') {
         activeCatId = categories[(idx + 1) % categories.length].id;
+        updateCategoryButton();
         renderCurrentCategory();
+        startAutoRotate();
     } else if (e.key === 'ArrowLeft') {
         activeCatId = categories[(idx - 1 + categories.length) % categories.length].id;
+        updateCategoryButton();
         renderCurrentCategory();
+        startAutoRotate();
     }
 });
 
@@ -278,6 +323,7 @@ function getUresColorClass(val) {
 }
 
 function renderCurrentCategory() {
+    updateCategoryButton();
     const catMeta = categories.find(c => c.id === activeCatId);
     const cat = categoriesData[activeCatId] || { title: catMeta ? catMeta.name : 'KARÁCSONY KUPA 2027.', players: [] };
     document.getElementById('boardTitle').innerText = (cat.title || (catMeta && catMeta.name) || 'KARÁCSONY KUPA 2027.').toUpperCase();
