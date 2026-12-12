@@ -282,7 +282,7 @@ let categories = [];
 let categoriesData = {};
 let activeCatId = '';
 let isInitialLoaded = false;
-let egyeniPlayersByTeam = new Map(); // normTeamName -> players[]
+let egyeniPlayersByTeam = new Map();
 
 db.ref('.info/connected').on('value', (snap) => {
     const ok = snap.val() === true;
@@ -298,7 +298,6 @@ function isIndividualEntrantTeam(name) {
     return normalizeTeamKey(name) === 'egyéni induló';
 }
 
-// Egyéni adatok figyelése és csapatnév szerinti csoportosítása ("Egyéni induló" kizárásával)
 egyeniDbRef.on('value', (snapshot) => {
     const val = snapshot.val() || {};
     const dataObj = val.data || {};
@@ -588,7 +587,8 @@ function addTeam() {
         applyEgyeniToTeam(teamObj);
     }
 
-    teams.push(teamObj);
+    // Újonnan hozzáadott csapat mindig az elejére kerül
+    teams.unshift(teamObj);
     nameEl.value = '';
     renderTeamsList();
     saveToFirebase();
