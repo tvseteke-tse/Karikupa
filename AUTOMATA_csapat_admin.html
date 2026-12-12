@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<title>Karácsony kupa 2027. - Csapat Admin (4 fős)</title>
+<style>
+    * { box-sizing: border-box; }
+    body {
+        margin: 0;
+        padding: 20px;
+        background-color: #00122e;
+        color: #ffffff;
+        font-family: 'Segoe UI', Arial, sans-serif;
+    }
+
+    .admin-container {
+        max-width: 1280px;
+        margin: 0 auto;
+        background: #001c47;
+        border: 2px solid #0044aa;
+        border-radius: 10px;
+        padding: 20px;
+        box-shadow: 0 0 25px rgba(0, 50, 150, 0.5);
+    }
+
+    .top-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        border-bottom: 2px solid #0044aa;
+        padding-bottom: 14px;
+        margin-bottom: 18px;
+    }
+
+    h1 {
+        margin: 0;
+        color: #ffff00;
+        font-size: 1.6rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .status-box {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 0.9rem;
+        color: #cbd5e1;
+    }
+
+    .status-dot {
+        width: 11px;
+        height: 11px;
+        border-radius: 50%;
+        background: #ff3333;
+        box-shadow: 0 0 8px #ff3333;
+    }
+    .status-dot.connected {
+        background: #00ff66;
+        box-shadow: 0 0 8px #00ff66;
+    }
+
+    .cat-bar {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 14px;
+    }
+
+    .cat-btn {
+        background: #002b66;
+        color: #ffffff;
+        border: 1px solid #0044aa;
+        padding: 8px 14px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: bold;
+    }
+    .cat-btn.active {
+        background: #0055ff;
+        color: #ffff00;
+        border-color: #ffff00;
+    }
+
+    .panel {
+        background: rgba(0, 18, 46, 0.65);
+        border: 1px solid #003c99;
+        border-radius: 8px;
+        padding: 15px;
+        margin-bottom: 18px;
+    }
+
+    .row-controls {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        align-items: center;
+        margin-bottom: 12px;
+    }
+
+    input[type="text"],
+    input[type="number"] {
+        background: #00122e;
+        color: #ffffff;
+        border: 1px solid #0055aa;
+        border-radius: 5px;
+        padding: 6px 8px;
+        font-size: 0.92rem;
+    }
+    input[type="number"] {
+        width: 82px;
+        text-align: right;
+        font-family: 'Courier New', Courier, monospace;
+    }
+    input.team-name-input {
+        width: 240px;
+        color: #00ff66;
+        font-weight: bold;
+    }
+    input.player-name-input {
+        width: 190px;
+        color: #ffff00;
+    }
+    input.cat-title-input {
+        width: 300px;
+        color: #ffff00;
+        font-weight: bold;
+    }
+
+    button {
+        background: #003882;
+        color: #ffffff;
+        border: 1px solid #0066cc;
+        padding: 7px 14px;
+        border-radius: 5px;
+        cursor: pointer;
+        font-weight: bold;
+        font-size: 0.9rem;
+    }
+    button:hover { background: #0055ff; color: #ffff00; }
+    button.btn-save { background: #007a3d; border-color: #00ff66; color: #ffffff; }
+    button.btn-save:hover { background: #00994d; }
+    button.btn-sync { background: #004c99; border-color: #3399ff; color: #ffff00; }
+    button.btn-sync:hover { background: #0066cc; }
+    button.btn-danger { background: #7a1414; border-color: #ff4d4d; }
+    button.btn-danger:hover { background: #a31919; }
+
+    .team-card {
+        background: rgba(0, 28, 71, 0.85);
+        border: 1px solid #0044aa;
+        border-radius: 8px;
+        padding: 14px;
+        margin-bottom: 14px;
+    }
+
+    .team-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding-bottom: 10px;
+        margin-bottom: 10px;
+        border-bottom: 1px solid #003380;
+    }
+
+    .team-summary {
+        display: flex;
+        gap: 16px;
+        align-items: center;
+        flex-wrap: wrap;
+        font-family: 'Courier New', Courier, monospace;
+        font-size: 0.95rem;
+    }
+    .team-summary span strong { color: #ffff00; }
+    .team-summary .sum-total { color: #00ff66; font-size: 1.05rem; font-weight: bold; }
+
+    .match-badge {
+        font-size: 0.8rem;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: rgba(0, 255, 102, 0.15);
+        border: 1px solid #00ff66;
+        color: #00ff66;
+        font-family: 'Segoe UI', Arial, sans-serif;
+    }
+    .match-badge.none {
+        background: rgba(148, 163, 184, 0.12);
+        border-color: #64748b;
+        color: #94a3b8;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    th, td {
+        padding: 6px;
+        border-bottom: 1px solid #002b66;
+        text-align: left;
+    }
+    th {
+        color: #ffff00;
+        font-size: 0.85rem;
+        background: #002255;
+    }
+    td.num-cell, th.num-cell { text-align: right; }
+
+    .toast {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        background: #007a3d;
+        color: #ffffff;
+        border: 1px solid #00ff66;
+        padding: 10px 18px;
+        border-radius: 6px;
+        font-weight: bold;
+        display: none;
+        box-shadow: 0 4px 16px rgba(0,0,0,0.5);
+        z-index: 999;
+    }
+</style>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+</head>
+<body>
+
+<div class="admin-container">
+    <div class="top-bar">
+        <h1>Karácsony kupa 2027. – Csapat Admin (4 fős)</h1>
+        <div class="status-box">
+            <span class="status-dot" id="statusDot"></span>
+            <span id="statusText">Kapcsolódás...</span>
+            <button class="btn-sync" onclick="importAllMatchingTeams()">Összes egyező csapat betöltése egyéniből</button>
+            <button class="btn-save" onclick="saveToFirebase()">Mentés Firebase-be</button>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="cat-bar" id="catBar"></div>
+        <div class="row-controls">
+            <input type="text" id="newCatName" placeholder="Új kategória neve (pl. Felnőtt Csapat)">
+            <button onclick="addCategory()">+ Új kategória</button>
+            <button class="btn-danger" onclick="deleteCurrentCategory()">Aktuális kategória törlése</button>
+        </div>
+        <div class="row-controls" style="margin-bottom: 0;">
+            <label for="catTitleInput">Kijelző címe:</label>
+            <input type="text" id="catTitleInput" class="cat-title-input" oninput="updateCurrentCategoryTitle(this.value)">
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="row-controls">
+            <input type="text" id="newTeamName" class="team-name-input" placeholder="Új 4 fős csapat neve">
+            <button onclick="addTeam()">+ Csapat hozzáadása (4 fő)</button>
+        </div>
+        <div id="teamsContainer"></div>
+    </div>
+</div>
+
+<div class="toast" id="toastBox">Mentve a Firebase-be!</div>
+
+<script>
+const firebaseConfig = {
+    apiKey: "aizasyd8o7xyctxtjlqcm8z-29xtbopbxrybjom",
+    authDomain: "teke-eredmenyek.firebaseapp.com",
+    databaseURL: "https://teke-eredmenyek-default-rtdb.firebaseio.com",
+    projectId: "teke-eredmenyek",
+    storageBucket: "teke-eredmenyek.appspot.com"
+};
+
+if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+const teamDbRef = db.ref('karikupa_csapat');
+const egyeniDbRef = db.ref('karikupa_egyeni');
+
+let categories = [];
+let categoriesData = {};
+let activeCatId = '';
+let isInitialLoaded = false;
+let egyeniPlayersByTeam = new Map(); // normTeamName -> players[]
+
+db.ref('.info/connected').on('value', (snap) => {
+    const ok = snap.val() === true;
+    document.getElementById('statusDot').className = ok ? 'status-dot connected' : 'status-dot';
+    document.getElementById('statusText').innerText = ok ? 'Online (Firebase)' : 'Kapcsolódás...';
+});
+
+function normalizeTeamKey(name) {
+    return String(name || '').trim().toLocaleLowerCase('hu').replace(/\s+/g, ' ');
+}
+
+// Egyéni adatok figyelése és csapatnév szerinti csoportosítása
+egyeniDbRef.on('value', (snapshot) => {
+    const val = snapshot.val() || {};
+    const dataObj = val.data || {};
+    const map = new Map();
+
+    for (const catId of Object.keys(dataObj)) {
+        const cat = dataObj[catId] || {};
+        const rawPlayers = Array.isArray(cat.players)
+            ? cat.players
+            : (cat.players && typeof cat.players === 'object' ? Object.values(cat.players) : []);
+
+        for (const p of rawPlayers) {
+            if (!p || !p.team) continue;
+            const key = normalizeTeamKey(p.team);
+            if (!key) continue;
+            if (!map.has(key)) map.set(key, []);
+            const teli = Number(p.teli) || 0;
+            const tarol = Number(p.tarol) || 0;
+            const ures = Number(p.ures) || 0;
+            const total = (Number(p.total) || (teli + tarol));
+            map.get(key).push({
+                name: String(p.name || 'Névtelen játékos').trim(),
+                teli,
+                tarol,
+                ures,
+                total
+            });
+        }
+    }
+
+    // Csoportonként pontszám szerint rendezzük (Össz. -> Tarol -> Üres)
+    for (const [key, list] of map.entries()) {
+        list.sort((a, b) => {
+            if (b.total !== a.total) return b.total - a.total;
+            if (b.tarol !== a.tarol) return b.tarol - a.tarol;
+            return a.ures - b.ures;
+        });
+        map.set(key, list);
+    }
+
+    egyeniPlayersByTeam = map;
+    if (isInitialLoaded) {
+        renderTeamsList();
+    }
+});
+
+function createEmptyPlayers4() {
+    return [1, 2, 3, 4].map(n => ({
+        name: `Játékos ${n}`,
+        teli: 0,
+        tarol: 0,
+        ures: 0
+    }));
+}
+
+function calcTeamSums(players4) {
+    let teli = 0;
+    let tarol = 0;
+    let ures = 0;
+    for (const p of players4) {
+        teli += Number(p.teli) || 0;
+        tarol += Number(p.tarol) || 0;
+        ures += Number(p.ures) || 0;
+    }
+    const total = teli + tarol;
+    return { total, teli, tarol, ures };
+}
+
+function normalizeTeam4(rawTeam) {
+    const t = rawTeam || {};
+    let list = [];
+    if (Array.isArray(t.players)) {
+        list = t.players.filter(Boolean);
+    } else if (t.players && typeof t.players === 'object') {
+        list = Object.values(t.players).filter(Boolean);
+    }
+
+    const players4 = [0, 1, 2, 3].map(i => {
+        const p = list[i] || {};
+        return {
+            name: p.name || `Játékos ${i + 1}`,
+            teli: Number(p.teli) || 0,
+            tarol: Number(p.tarol) || 0,
+            ures: Number(p.ures) || 0
+        };
+    });
+
+    const sums = calcTeamSums(players4);
+    return {
+        name: t.name || 'Névtelen csapat',
+        players: players4,
+        ...sums
+    };
+}
+
+function applyEgyeniToTeam(team) {
+    const key = normalizeTeamKey(team.name);
+    const matched = egyeniPlayersByTeam.get(key) || [];
+    if (matched.length === 0) return false;
+
+    const currentPlayers = normalizeTeam4(team).players;
+    const nextPlayers = [0, 1, 2, 3].map(i => {
+        if (matched[i]) {
+            return {
+                name: matched[i].name,
+                teli: Number(matched[i].teli) || 0,
+                tarol: Number(matched[i].tarol) || 0,
+                ures: Number(matched[i].ures) || 0
+            };
+        }
+        return currentPlayers[i];
+    });
+
+    const sums = calcTeamSums(nextPlayers);
+    team.players = nextPlayers;
+    team.total = sums.total;
+    team.teli = sums.teli;
+    team.tarol = sums.tarol;
+    team.ures = sums.ures;
+    return true;
+}
+
+function loadTeamFromEgyeni(teamIdx) {
+    const teams = getTeamsList();
+    const team = teams[teamIdx];
+    if (!team) return;
+
+    const ok = applyEgyeniToTeam(team);
+    if (!ok) {
+        alert(`Nem található egyéni eredmény "${team.name}" csapatnévvel az egyéni ranglistában.`);
+        return;
+    }
+
+    renderTeamsList();
+    saveToFirebase();
+    showToast(`Betöltve az egyéni adatokból: ${team.name}`);
+}
+
+function importAllMatchingTeams() {
+    const teams = getTeamsList();
+    let updatedCount = 0;
+
+    teams.forEach(team => {
+        if (applyEgyeniToTeam(team)) {
+            updatedCount++;
+        }
+    });
+
+    if (updatedCount === 0) {
+        alert('Egyetlen csapatnévre sem találtam egyező egyéni játékosadatot.');
+        return;
+    }
+
+    renderTeamsList();
+    saveToFirebase();
+    showToast(`${updatedCount} csapat adatai betöltve az egyéni ranglistából!`);
+}
+
+teamDbRef.on('value', (snapshot) => {
+    if (isInitialLoaded) return;
+    isInitialLoaded = true;
+    const val = snapshot.val() || {};
+    categoriesData = val.data || {};
+    if (Array.isArray(val.categories)) {
+        categories = val.categories.filter(Boolean);
+    } else if (val.categories && typeof val.categories === 'object') {
+        categories = Object.values(val.categories).filter(Boolean);
+    } else {
+        categories = [];
+    }
+
+    if (categories.length === 0) {
+        const defaultId = 'csapat_cat_1';
+        categories = [{ id: defaultId, name: 'Felnőtt Csapat' }];
+        categoriesData[defaultId] = { title: 'Felnőtt Csapat', teams: [] };
+    }
+
+    for (const catId of Object.keys(categoriesData)) {
+        const catObj = categoriesData[catId] || {};
+        const rawTeams = Array.isArray(catObj.teams)
+            ? catObj.teams
+            : (catObj.teams ? Object.values(catObj.teams) : []);
+        catObj.teams = rawTeams.filter(Boolean).map(normalizeTeam4);
+        categoriesData[catId] = catObj;
+    }
+
+    activeCatId = categories[0].id;
+    renderAll();
+});
+
+function showToast(msg) {
+    const box = document.getElementById('toastBox');
+    box.innerText = msg;
+    box.style.display = 'block';
+    setTimeout(() => { box.style.display = 'none'; }, 2400);
+}
+
+function renderAll() {
+    renderCategoryBar();
+    renderCategoryForm();
+    renderTeamsList();
+}
+
+function renderCategoryBar() {
+    const bar = document.getElementById('catBar');
+    bar.innerHTML = '';
+    categories.forEach(cat => {
+        const btn = document.createElement('button');
+        btn.className = `cat-btn ${cat.id === activeCatId ? 'active' : ''}`;
+        btn.innerText = cat.name;
+        btn.onclick = () => {
+            activeCatId = cat.id;
+            renderAll();
+        };
+        bar.appendChild(btn);
+    });
+}
+
+function renderCategoryForm() {
+    const catMeta = categories.find(c => c.id === activeCatId);
+    if (!categoriesData[activeCatId]) {
+        categoriesData[activeCatId] = { title: catMeta ? catMeta.name : '', teams: [] };
+    }
+    document.getElementById('catTitleInput').value = categoriesData[activeCatId].title || (catMeta ? catMeta.name : '');
+}
+
+function updateCurrentCategoryTitle(val) {
+    if (!categoriesData[activeCatId]) categoriesData[activeCatId] = { title: '', teams: [] };
+    categoriesData[activeCatId].title = val;
+}
+
+function addCategory() {
+    const input = document.getElementById('newCatName');
+    const name = input.value.trim();
+    if (!name) return;
+    const id = 'csapat_cat_' + Date.now();
+    categories.push({ id, name });
+    categoriesData[id] = { title: name, teams: [] };
+    activeCatId = id;
+    input.value = '';
+    renderAll();
+    saveToFirebase();
+}
+
+function deleteCurrentCategory() {
+    if (categories.length <= 1) {
+        alert('Legalább egy kategóriának maradnia kell!');
+        return;
+    }
+    if (!confirm('Biztosan törlöd az aktuális kategóriát?')) return;
+    categories = categories.filter(c => c.id !== activeCatId);
+    delete categoriesData[activeCatId];
+    activeCatId = categories[0].id;
+    renderAll();
+    saveToFirebase();
+}
+
+function getTeamsList() {
+    if (!categoriesData[activeCatId]) categoriesData[activeCatId] = { title: '', teams: [] };
+    if (!Array.isArray(categoriesData[activeCatId].teams)) {
+        categoriesData[activeCatId].teams = [];
+    }
+    categoriesData[activeCatId].teams = categoriesData[activeCatId].teams.map(normalizeTeam4);
+    return categoriesData[activeCatId].teams;
+}
+
+function addTeam() {
+    const nameEl = document.getElementById('newTeamName');
+    const name = nameEl.value.trim();
+    if (!name) return;
+
+    const teams = getTeamsList();
+    const players = createEmptyPlayers4();
+    const teamObj = {
+        name,
+        players,
+        ...calcTeamSums(players)
+    };
+
+    // Ha már van egyező név az egyéni ranglistában, azonnal be is töltjük
+    applyEgyeniToTeam(teamObj);
+
+    teams.push(teamObj);
+    nameEl.value = '';
+    renderTeamsList();
+    saveToFirebase();
+}
+
+function updateTeamName(teamIdx, value) {
+    const teams = getTeamsList();
+    if (!teams[teamIdx]) return;
+    teams[teamIdx].name = value;
+    renderTeamsList();
+}
+
+function updatePlayerField(teamIdx, playerIdx, field, value) {
+    const teams = getTeamsList();
+    const team = teams[teamIdx];
+    if (!team || !team.players[playerIdx]) return;
+
+    if (field === 'name') {
+        team.players[playerIdx].name = value;
+    } else {
+        team.players[playerIdx][field] = Number(value) || 0;
+    }
+
+    const sums = calcTeamSums(team.players);
+    team.total = sums.total;
+    team.teli = sums.teli;
+    team.tarol = sums.tarol;
+    team.ures = sums.ures;
+
+    renderTeamsList();
+}
+
+function removeTeam(teamIdx) {
+    const teams = getTeamsList();
+    teams.splice(teamIdx, 1);
+    renderTeamsList();
+    saveToFirebase();
+}
+
+function renderTeamsList() {
+    const container = document.getElementById('teamsContainer');
+    const teams = getTeamsList();
+    container.innerHTML = '';
+
+    teams.forEach((team, tIdx) => {
+        const sums = calcTeamSums(team.players);
+        team.total = sums.total;
+        team.teli = sums.teli;
+        team.tarol = sums.tarol;
+        team.ures = sums.ures;
+
+        const matchKey = normalizeTeamKey(team.name);
+        const matchedCount = (egyeniPlayersByTeam.get(matchKey) || []).length;
+
+        const card = document.createElement('div');
+        card.className = 'team-card';
+
+        const playerRowsHTML = team.players.map((p, pIdx) => {
+            const pTotal = (Number(p.teli) || 0) + (Number(p.tarol) || 0);
+            return `
+                <tr>
+                    <td style="width: 45px;">${pIdx + 1}.</td>
+                    <td><input type="text" class="player-name-input" value="${(p.name || '').replace(/"/g, '&quot;')}" onchange="updatePlayerField(${tIdx}, ${pIdx}, 'name', this.value); saveToFirebase();"></td>
+                    <td class="num-cell"><input type="number" value="${p.teli || 0}" onchange="updatePlayerField(${tIdx}, ${pIdx}, 'teli', this.value); saveToFirebase();"></td>
+                    <td class="num-cell"><input type="number" value="${p.tarol || 0}" onchange="updatePlayerField(${tIdx}, ${pIdx}, 'tarol', this.value); saveToFirebase();"></td>
+                    <td class="num-cell"><input type="number" value="${p.ures || 0}" onchange="updatePlayerField(${tIdx}, ${pIdx}, 'ures', this.value); saveToFirebase();"></td>
+                    <td class="num-cell" style="font-family: 'Courier New', monospace; font-weight: bold; color: #ffff00;">${pTotal}</td>
+                </tr>
+            `;
+        }).join('');
+
+        card.innerHTML = `
+            <div class="team-header">
+                <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                    <strong>${tIdx + 1}. Csapat:</strong>
+                    <input type="text" class="team-name-input" value="${(team.name || '').replace(/"/g, '&quot;')}" onchange="updateTeamName(${tIdx}, this.value); saveToFirebase();">
+                    <span class="match-badge ${matchedCount > 0 ? '' : 'none'}">
+                        ${matchedCount > 0 ? `Egyéniben: ${matchedCount} fő egyezik` : 'Nincs egyéni egyezés'}
+                    </span>
+                    <button class="btn-sync" onclick="loadTeamFromEgyeni(${tIdx})">Betöltés egyéniből</button>
+                </div>
+                <div class="team-summary">
+                    <span>Össz.: <strong class="sum-total">${sums.total}</strong></span>
+                    <span>Teli: <strong>${sums.teli}</strong></span>
+                    <span>Tarolás: <strong>${sums.tarol}</strong></span>
+                    <span>Üres: <strong>${sums.ures}</strong></span>
+                    <button class="btn-danger" onclick="removeTeam(${tIdx})">Csapat törlése</button>
+                </div>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Játékos neve (4 fő)</th>
+                        <th class="num-cell">Teli</th>
+                        <th class="num-cell">Tarolás</th>
+                        <th class="num-cell">Üres</th>
+                        <th class="num-cell">Játékos Össz.</th>
+                    </tr>
+                </thead>
+                <tbody>${playerRowsHTML}</tbody>
+            </table>
+        `;
+        container.appendChild(card);
+    });
+}
+
+function saveToFirebase() {
+    const normalizedData = {};
+    for (const catId of Object.keys(categoriesData)) {
+        const catObj = categoriesData[catId] || { title: '', teams: [] };
+        const teams4 = (Array.isArray(catObj.teams) ? catObj.teams : []).map(normalizeTeam4);
+        normalizedData[catId] = {
+            title: catObj.title || '',
+            teams: teams4
+        };
+    }
+
+    teamDbRef.set({
+        categories,
+        data: normalizedData
+    }).then(() => {
+        showToast('4 fős csapat adatok mentve a Firebase-be!');
+    }).catch(err => {
+        alert('Mentési hiba: ' + err.message);
+    });
+}
+</script>
+</body>
+</html>
