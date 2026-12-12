@@ -306,6 +306,36 @@ document.addEventListener('keydown', (e) => {
     }
 });
 
+function computeTeamStats(team) {
+    const list = Array.isArray(team.players)
+        ? team.players.filter(Boolean)
+        : (team.players && typeof team.players === 'object' ? Object.values(team.players).filter(Boolean) : []);
+
+    if (list.length > 0) {
+        let teli = 0;
+        let tarol = 0;
+        let ures = 0;
+        for (const p of list.slice(0, 4)) {
+            teli += Number(p.teli) || 0;
+            tarol += Number(p.tarol) || 0;
+            ures += Number(p.ures) || 0;
+        }
+        return {
+            teliNum: teli,
+            tarolNum: tarol,
+            uresNum: ures,
+            totalNum: teli + tarol
+        };
+    }
+
+    return {
+        teliNum: Number(team.teli) || 0,
+        tarolNum: Number(team.tarol) || 0,
+        uresNum: Number(team.ures) || 0,
+        totalNum: Number(team.total) || 0
+    };
+}
+
 function getTotalColorClass(val) {
     const num = Number(val) || 0;
     if (num === 0) return '';
@@ -344,13 +374,7 @@ function renderCurrentCategory() {
 
     const sorted = [...rawTeams]
         .filter(Boolean)
-        .map(t => ({
-            ...t,
-            totalNum: Number(t.total) || 0,
-            teliNum: Number(t.teli) || 0,
-            tarolNum: Number(t.tarol) || 0,
-            uresNum: Number(t.ures) || 0
-        }))
+        .map(t => ({ ...t, ...computeTeamStats(t) }))
         .sort((a, b) => {
             if (b.totalNum !== a.totalNum) return b.totalNum - a.totalNum;
             if (b.tarolNum !== a.tarolNum) return b.tarolNum - a.tarolNum;
