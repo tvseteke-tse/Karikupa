@@ -85,7 +85,6 @@ let categoriesData = {
     kat1: { title: "Karácsony kupa 2027. - Férfi Egyéni", players: [] }
 };
 
-// --- BÖNGÉSZŐ MENTÉS (LOCALSTORAGE) KEZELÉSE ---
 function saveToLocalStorage() {
     const localPayload = {
         activeCatId: activeCatId,
@@ -113,10 +112,8 @@ function loadFromLocalStorage() {
     }
 }
 
-// 1. Először azonnal betöltjük a helyi mentést (ha van)
 loadFromLocalStorage();
 
-// 2. Majd szinkronizálunk a Firebase adatbázissal
 db.ref('karikupa_egyeni').once('value', (snapshot) => {
     const data = snapshot.val();
     if (data && data.categories && data.data) {
@@ -157,7 +154,7 @@ function addNewCategory() {
     activeCatId = newId;
     renderCategoryTabs();
     loadCategoryUI();
-    addPlayerCardUI(0, {});
+    addPlayerCardUI({}, true);
     sendData();
 }
 
@@ -191,25 +188,36 @@ function loadCategoryUI() {
     const cat = categoriesData[activeCatId] || { title: '', players: [] };
     document.getElementById('tournamentTitle').value = cat.title || '';
 
-    if (!cat.players || cat.players.length === 0) {
-        addPlayerCardUI(0, {});
+    const list = Array.isArray(cat.players) ? cat.players : (cat.players ? Object.values(cat.players) : []);
+    if (list.length === 0) {
+        addPlayerCardUI({}, false);
     } else {
-        cat.players.forEach((p, idx) => addPlayerCardUI(idx, p));
+        list.forEach((p) => addPlayerCardUI(p, false));
     }
+    refreshCardNumbers();
 }
 
-function addPlayerCardUI(index, data = {}) {
-    const container = document.getElementById('playersContainer');
+function refreshCardNumbers() {
+    const cards = document.querySelectorAll('#playersContainer .card');
+    cards.forEach((card, idx) => {
+        card.id = `player-card-${idx}`;
+        const headerSpan = card.querySelector('.card-header span');
+        if (headerSpan) headerSpan.innerText = `#${idx + 1} Játékos`;
+    });
+}
+
+function createPlayerCardElement(data = {}) {
     const card = document.createElement('div');
     card.className = 'card';
-    card.id = `player-card-${index}`;
-    
+    card.dataset.createdAt = data.createdAt || data.addedAt || Date.now();
+    card.dataset.isNew = data.isNew ? '1' : '0';
+
     const teli = data.teli_arr || [0,0,0,0];
     const tarol = data.tarol_arr || [0,0,0,0];
     const ures = data.ures_arr || [0,0,0,0];
 
     card.innerHTML = `
-        <div class="card-header"><span>#${index + 1} Játékos</span></div>
+        <div class="card-header"><span>#1 Játékos</span></div>
         <div class="row">
             <input type="text" class="p-name" placeholder="Játékos neve" value="${data.name || ''}" oninput="sendData()">
             <input type="text" class="p-team" placeholder="Csapat / Egyesület" value="${data.team || ''}" oninput="sendData()">
@@ -225,13 +233,36 @@ function addPlayerCardUI(index, data = {}) {
             `).join('')}
         </div>
     `;
-    container.appendChild(card);
+
+    const teamInput = card.querySelector('.p-team');
+    teamInput.addEventListener('input', () => {
+        if (teamInput.value.trim() !== '') {
+            card.dataset.createdAt = String(Date.now());
+            card.dataset.isNew = '1';
+        }
+    });
+
+    return card;
+}
+
+function addPlayerCardUI(data = {}, prepend = false) {
+    const container = document.getElementById('playersContainer');
+    const card = createPlayerCardElement(data);
+    if (prepend) {
+        container.prepend(card);
+    } else {
+        container.appendChild(card);
+    }
+    refreshCardNumbers();
+    return card;
 }
 
 function addPlayer() {
-    const cards = document.querySelectorAll('.card');
+    const cards = document.querySelectorAll('#playersContainer .card');
     if (cards.length >= 200) { alert("Elérted a maximum 200 főt!"); return; }
-    addPlayerCardUI(cards.length, {});
+    const newCard = addPlayerCardUI({ createdAt: Date.now(), isNew: true }, true);
+    const nameInput = newCard.querySelector('.p-name');
+    if (nameInput) nameInput.focus();
     sendData();
 }
 
@@ -239,13 +270,14 @@ function removeLastPlayer() {
     const container = document.getElementById('playersContainer');
     if (container.children.length <= 1) { alert("Legalább 1 játékosnak maradnia kell!"); return; }
     container.removeChild(container.lastChild);
+    refreshCardNumbers();
     sendData();
 }
 
 function sendData() {
     const title = document.getElementById('tournamentTitle').value;
     const players = [];
-    const cards = document.querySelectorAll('.card');
+    const cards = document.querySelectorAll('#playersContainer .card');
 
     cards.forEach((card, idx) => {
         const name = card.querySelector('.p-name').value;
@@ -265,10 +297,19 @@ function sendData() {
         }
 
         players.push({
-            id: idx + 1, name: name || `Játékos ${idx + 1}`, team: team || '-',
-            sets: sets, teli: totalTeli, tarol: totalTarol, ures: totalUres,
+            id: idx + 1,
+            name: name || `Játékos ${idx + 1}`,
+            team: team || '-',
+            sets: sets,
+            teli: totalTeli,
+            tarol: totalTarol,
+            ures: totalUres,
             total: totalTeli + totalTarol,
-            teli_arr: teli_arr, tarol_arr: tarol_arr, ures_arr: ures_arr
+            teli_arr: teli_arr,
+            tarol_arr: tarol_arr,
+            ures_arr: ures_arr,
+            createdAt: Number(card.dataset.createdAt) || Date.now(),
+            isNew: card.dataset.isNew === '1'
         });
     });
 
@@ -280,10 +321,8 @@ function sendData() {
 
     categoriesData[activeCatId] = { title: title, players: players };
 
-    // Mentés böngészőbe
     saveToLocalStorage();
 
-    // Mentés Firebase-be
     db.ref('karikupa_egyeni').set({
         categories: categories,
         data: categoriesData
