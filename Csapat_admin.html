@@ -2,7 +2,7 @@
 <html lang="hu">
 <head>
 <meta charset="UTF-8">
-<title>Karácsony kupa 2027. - Csapat Admin</title>
+<title>Karácsony kupa 2027. - Csapat Admin (4 fős)</title>
 <style>
     * { box-sizing: border-box; }
     body {
@@ -14,7 +14,7 @@
     }
 
     .admin-container {
-        max-width: 1200px;
+        max-width: 1280px;
         margin: 0 auto;
         background: #001c47;
         border: 2px solid #0044aa;
@@ -66,7 +66,7 @@
         display: flex;
         gap: 8px;
         flex-wrap: wrap;
-        margin-bottom: 16px;
+        margin-bottom: 14px;
     }
 
     .cat-btn {
@@ -106,11 +106,11 @@
         color: #ffffff;
         border: 1px solid #0055aa;
         border-radius: 5px;
-        padding: 7px 10px;
-        font-size: 0.95rem;
+        padding: 6px 8px;
+        font-size: 0.92rem;
     }
     input[type="number"] {
-        width: 90px;
+        width: 82px;
         text-align: right;
         font-family: 'Courier New', Courier, monospace;
     }
@@ -118,6 +118,10 @@
         width: 240px;
         color: #00ff66;
         font-weight: bold;
+    }
+    input.player-name-input {
+        width: 190px;
+        color: #ffff00;
     }
     input.cat-title-input {
         width: 300px;
@@ -141,23 +145,51 @@
     button.btn-danger { background: #7a1414; border-color: #ff4d4d; }
     button.btn-danger:hover { background: #a31919; }
 
+    .team-card {
+        background: rgba(0, 28, 71, 0.85);
+        border: 1px solid #0044aa;
+        border-radius: 8px;
+        padding: 14px;
+        margin-bottom: 14px;
+    }
+
+    .team-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding-bottom: 10px;
+        margin-bottom: 10px;
+        border-bottom: 1px solid #003380;
+    }
+
+    .team-summary {
+        display: flex;
+        gap: 16px;
+        align-items: center;
+        flex-wrap: wrap;
+        font-family: 'Courier New', Courier, monospace;
+        font-size: 0.95rem;
+    }
+    .team-summary span strong { color: #ffff00; }
+    .team-summary .sum-total { color: #00ff66; font-size: 1.05rem; font-weight: bold; }
+
     table {
         width: 100%;
         border-collapse: collapse;
-        margin-top: 8px;
     }
     th, td {
-        padding: 8px 6px;
+        padding: 6px;
         border-bottom: 1px solid #002b66;
         text-align: left;
     }
     th {
         color: #ffff00;
-        font-size: 0.9rem;
+        font-size: 0.85rem;
         background: #002255;
     }
     td.num-cell, th.num-cell { text-align: right; }
-    td.actions-cell, th.actions-cell { text-align: right; width: 90px; }
 
     .toast {
         position: fixed;
@@ -181,7 +213,7 @@
 
 <div class="admin-container">
     <div class="top-bar">
-        <h1>Karácsony kupa 2027. – Csapat Admin</h1>
+        <h1>Karácsony kupa 2027. – Csapat Admin (4 fős)</h1>
         <div class="status-box">
             <span class="status-dot" id="statusDot"></span>
             <span id="statusText">Kapcsolódás...</span>
@@ -204,28 +236,10 @@
 
     <div class="panel">
         <div class="row-controls">
-            <input type="text" id="newTeamName" class="team-name-input" placeholder="Csapat neve">
-            <input type="number" id="newTeamTotal" placeholder="Össz." value="0">
-            <input type="number" id="newTeamTeli" placeholder="Teli" value="0">
-            <input type="number" id="newTeamTarol" placeholder="Tarol" value="0">
-            <input type="number" id="newTeamUres" placeholder="Üres" value="0">
-            <button onclick="addTeam()">+ Csapat hozzáadása</button>
+            <input type="text" id="newTeamName" class="team-name-input" placeholder="Új 4 fős csapat neve">
+            <button onclick="addTeam()">+ Csapat hozzáadása (4 fő)</button>
         </div>
-
-        <table>
-            <thead>
-                <tr>
-                    <th style="width: 45px;">#</th>
-                    <th>Csapat neve</th>
-                    <th class="num-cell">Össz.</th>
-                    <th class="num-cell">Teli</th>
-                    <th class="num-cell">Tarol</th>
-                    <th class="num-cell">Üres</th>
-                    <th class="actions-cell">Művelet</th>
-                </tr>
-            </thead>
-            <tbody id="teamsTableBody"></tbody>
-        </table>
+        <div id="teamsContainer"></div>
     </div>
 </div>
 
@@ -255,6 +269,55 @@ db.ref('.info/connected').on('value', (snap) => {
     document.getElementById('statusText').innerText = ok ? 'Online (Firebase)' : 'Kapcsolódás...';
 });
 
+function createEmptyPlayers4() {
+    return [1, 2, 3, 4].map(n => ({
+        name: `Játékos ${n}`,
+        teli: 0,
+        tarol: 0,
+        ures: 0
+    }));
+}
+
+function normalizeTeam4(rawTeam) {
+    const t = rawTeam || {};
+    let list = [];
+    if (Array.isArray(t.players)) {
+        list = t.players.filter(Boolean);
+    } else if (t.players && typeof t.players === 'object') {
+        list = Object.values(t.players).filter(Boolean);
+    }
+
+    const players4 = [0, 1, 2, 3].map(i => {
+        const p = list[i] || {};
+        return {
+            name: p.name || `Játékos ${i + 1}`,
+            teli: Number(p.teli) || 0,
+            tarol: Number(p.tarol) || 0,
+            ures: Number(p.ures) || 0
+        };
+    });
+
+    const sums = calcTeamSums(players4);
+    return {
+        name: t.name || 'Névtelen csapat',
+        players: players4,
+        ...sums
+    };
+}
+
+function calcTeamSums(players4) {
+    let teli = 0;
+    let tarol = 0;
+    let ures = 0;
+    for (const p of players4) {
+        teli += Number(p.teli) || 0;
+        tarol += Number(p.tarol) || 0;
+        ures += Number(p.ures) || 0;
+    }
+    const total = teli + tarol;
+    return { total, teli, tarol, ures };
+}
+
 dbRef.on('value', (snapshot) => {
     if (isInitialLoaded) return;
     isInitialLoaded = true;
@@ -274,6 +337,15 @@ dbRef.on('value', (snapshot) => {
         categoriesData[defaultId] = { title: 'Felnőtt Csapat', teams: [] };
     }
 
+    for (const catId of Object.keys(categoriesData)) {
+        const catObj = categoriesData[catId] || {};
+        const rawTeams = Array.isArray(catObj.teams)
+            ? catObj.teams
+            : (catObj.teams ? Object.values(catObj.teams) : []);
+        catObj.teams = rawTeams.filter(Boolean).map(normalizeTeam4);
+        categoriesData[catId] = catObj;
+    }
+
     activeCatId = categories[0].id;
     renderAll();
 });
@@ -288,7 +360,7 @@ function showToast(msg) {
 function renderAll() {
     renderCategoryBar();
     renderCategoryForm();
-    renderTeamsTable();
+    renderTeamsList();
 }
 
 function renderCategoryBar() {
@@ -348,10 +420,9 @@ function deleteCurrentCategory() {
 function getTeamsList() {
     if (!categoriesData[activeCatId]) categoriesData[activeCatId] = { title: '', teams: [] };
     if (!Array.isArray(categoriesData[activeCatId].teams)) {
-        categoriesData[activeCatId].teams = categoriesData[activeCatId].teams
-            ? Object.values(categoriesData[activeCatId].teams).filter(Boolean)
-            : [];
+        categoriesData[activeCatId].teams = [];
     }
+    categoriesData[activeCatId].teams = categoriesData[activeCatId].teams.map(normalizeTeam4);
     return categoriesData[activeCatId].teams;
 }
 
@@ -361,63 +432,130 @@ function addTeam() {
     if (!name) return;
 
     const teams = getTeamsList();
+    const players = createEmptyPlayers4();
+    const sums = calcTeamSums(players);
+
     teams.push({
         name,
-        total: Number(document.getElementById('newTeamTotal').value) || 0,
-        teli: Number(document.getElementById('newTeamTeli').value) || 0,
-        tarol: Number(document.getElementById('newTeamTarol').value) || 0,
-        ures: Number(document.getElementById('newTeamUres').value) || 0
+        players,
+        ...sums
     });
 
     nameEl.value = '';
-    document.getElementById('newTeamTotal').value = 0;
-    document.getElementById('newTeamTeli').value = 0;
-    document.getElementById('newTeamTarol').value = 0;
-    document.getElementById('newTeamUres').value = 0;
-
-    renderTeamsTable();
+    renderTeamsList();
     saveToFirebase();
 }
 
-function updateTeamField(index, field, value) {
+function updateTeamName(teamIdx, value) {
     const teams = getTeamsList();
-    if (!teams[index]) return;
-    teams[index][field] = field === 'name' ? value : (Number(value) || 0);
+    if (!teams[teamIdx]) return;
+    teams[teamIdx].name = value;
 }
 
-function removeTeam(index) {
+function updatePlayerField(teamIdx, playerIdx, field, value) {
     const teams = getTeamsList();
-    teams.splice(index, 1);
-    renderTeamsTable();
+    const team = teams[teamIdx];
+    if (!team || !team.players[playerIdx]) return;
+
+    if (field === 'name') {
+        team.players[playerIdx].name = value;
+    } else {
+        team.players[playerIdx][field] = Number(value) || 0;
+    }
+
+    const sums = calcTeamSums(team.players);
+    team.total = sums.total;
+    team.teli = sums.teli;
+    team.tarol = sums.tarol;
+    team.ures = sums.ures;
+
+    renderTeamsList();
+}
+
+function removeTeam(teamIdx) {
+    const teams = getTeamsList();
+    teams.splice(teamIdx, 1);
+    renderTeamsList();
     saveToFirebase();
 }
 
-function renderTeamsTable() {
-    const tbody = document.getElementById('teamsTableBody');
+function renderTeamsList() {
+    const container = document.getElementById('teamsContainer');
     const teams = getTeamsList();
-    tbody.innerHTML = '';
+    container.innerHTML = '';
 
-    teams.forEach((team, idx) => {
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-            <td>${idx + 1}.</td>
-            <td><input type="text" class="team-name-input" value="${(team.name || '').replace(/"/g, '&quot;')}" onchange="updateTeamField(${idx}, 'name', this.value); saveToFirebase();"></td>
-            <td class="num-cell"><input type="number" value="${team.total || 0}" onchange="updateTeamField(${idx}, 'total', this.value); saveToFirebase();"></td>
-            <td class="num-cell"><input type="number" value="${team.teli || 0}" onchange="updateTeamField(${idx}, 'teli', this.value); saveToFirebase();"></td>
-            <td class="num-cell"><input type="number" value="${team.tarol || 0}" onchange="updateTeamField(${idx}, 'tarol', this.value); saveToFirebase();"></td>
-            <td class="num-cell"><input type="number" value="${team.ures || 0}" onchange="updateTeamField(${idx}, 'ures', this.value); saveToFirebase();"></td>
-            <td class="actions-cell"><button class="btn-danger" onclick="removeTeam(${idx})">Törlés</button></td>
+    teams.forEach((team, tIdx) => {
+        const sums = calcTeamSums(team.players);
+        team.total = sums.total;
+        team.teli = sums.teli;
+        team.tarol = sums.tarol;
+        team.ures = sums.ures;
+
+        const card = document.createElement('div');
+        card.className = 'team-card';
+
+        const playerRowsHTML = team.players.map((p, pIdx) => {
+            const pTotal = (Number(p.teli) || 0) + (Number(p.tarol) || 0);
+            return `
+                <tr>
+                    <td style="width: 45px;">${pIdx + 1}.</td>
+                    <td><input type="text" class="player-name-input" value="${(p.name || '').replace(/"/g, '&quot;')}" onchange="updatePlayerField(${tIdx}, ${pIdx}, 'name', this.value); saveToFirebase();"></td>
+                    <td class="num-cell"><input type="number" value="${p.teli || 0}" onchange="updatePlayerField(${tIdx}, ${pIdx}, 'teli', this.value); saveToFirebase();"></td>
+                    <td class="num-cell"><input type="number" value="${p.tarol || 0}" onchange="updatePlayerField(${tIdx}, ${pIdx}, 'tarol', this.value); saveToFirebase();"></td>
+                    <td class="num-cell"><input type="number" value="${p.ures || 0}" onchange="updatePlayerField(${tIdx}, ${pIdx}, 'ures', this.value); saveToFirebase();"></td>
+                    <td class="num-cell" style="font-family: 'Courier New', monospace; font-weight: bold; color: #ffff00;">${pTotal}</td>
+                </tr>
+            `;
+        }).join('');
+
+        card.innerHTML = `
+            <div class="team-header">
+                <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                    <strong>${tIdx + 1}. Csapat:</strong>
+                    <input type="text" class="team-name-input" value="${(team.name || '').replace(/"/g, '&quot;')}" onchange="updateTeamName(${tIdx}, this.value); saveToFirebase();">
+                </div>
+                <div class="team-summary">
+                    <span>Össz.: <strong class="sum-total">${sums.total}</strong></span>
+                    <span>Teli: <strong>${sums.teli}</strong></span>
+                    <span>Tarolás: <strong>${sums.tarol}</strong></span>
+                    <span>Üres: <strong>${sums.ures}</strong></span>
+                    <button class="btn-danger" onclick="removeTeam(${tIdx})">Csapat törlése</button>
+                </div>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Játékos neve (4 fő)</th>
+                        <th class="num-cell">Teli</th>
+                        <th class="num-cell">Tarolás</th>
+                        <th class="num-cell">Üres</th>
+                        <th class="num-cell">Játékos Össz.</th>
+                    </tr>
+                </thead>
+                <tbody>${playerRowsHTML}</tbody>
+            </table>
         `;
-        tbody.appendChild(tr);
+        container.appendChild(card);
     });
 }
 
 function saveToFirebase() {
+    const normalizedData = {};
+    for (const catId of Object.keys(categoriesData)) {
+        const catObj = categoriesData[catId] || { title: '', teams: [] };
+        const teams4 = (Array.isArray(catObj.teams) ? catObj.teams : []).map(normalizeTeam4);
+        normalizedData[catId] = {
+            title: catObj.title || '',
+            teams: teams4
+        };
+    }
+
     dbRef.set({
         categories,
-        data: categoriesData
+        data: normalizedData
     }).then(() => {
-        showToast('Csapat adatok mentve a Firebase-be!');
+        showToast('4 fős csapat adatok mentve a Firebase-be!');
     }).catch(err => {
         alert('Mentési hiba: ' + err.message);
     });
