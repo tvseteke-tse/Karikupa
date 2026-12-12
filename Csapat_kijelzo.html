@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<title>Karácsony kupa 2027. - Élő Csapat Ranglista</title>
+<style>
+    * { box-sizing: border-box; }
+    html, body {
+        width: 100vw;
+        height: 100vh;
+        margin: 0;
+        padding: 0;
+        background-color: #00122e;
+        color: #ffff00;
+        font-family: 'Segoe UI', Arial, sans-serif;
+        overflow: hidden;
+        user-select: none;
+    }
+
+    .board-container {
+        width: 100vw;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        background: #001c47;
+        border: 3px solid #0044aa;
+        padding: 12px 15px;
+        box-shadow: inset 0 0 25px rgba(0, 50, 150, 0.6);
+    }
+
+    header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 10px;
+        flex-shrink: 0;
+    }
+
+    .header-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 320px;
+    }
+
+    .status-dot {
+        width: 11px;
+        height: 11px;
+        border-radius: 50%;
+        background-color: #ff3333;
+        box-shadow: 0 0 8px #ff3333;
+        display: inline-block;
+        flex-shrink: 0;
+    }
+    .status-dot.connected {
+        background-color: #00ff66;
+        box-shadow: 0 0 8px #00ff66;
+    }
+
+    .fullscreen-btn,
+    .cat-switch-btn {
+        background: #002b66;
+        color: #ffffff;
+        border: 1px solid #0044aa;
+        padding: 4px 10px;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 0.85rem;
+        font-weight: bold;
+        transition: all 0.15s ease;
+        white-space: nowrap;
+    }
+    .fullscreen-btn:hover,
+    .cat-switch-btn:hover {
+        background: #0055ff;
+        color: #ffff00;
+        border-color: #ffff00;
+    }
+
+    h1 {
+        text-align: center;
+        margin: 0;
+        font-size: 2rem;
+        color: #ffff00;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        text-shadow: 0 0 10px rgba(255, 255, 0, 0.4);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        padding: 0 10px;
+        flex-grow: 1;
+    }
+
+    .header-right {
+        min-width: 220px;
+        text-align: right;
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: #ffff00;
+        font-family: 'Courier New', Courier, monospace;
+        text-shadow: 0 0 8px rgba(255, 255, 0, 0.3);
+    }
+
+    .content-area {
+        flex-grow: 1;
+        overflow: hidden;
+        display: flex;
+    }
+
+    .columns-wrapper {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        width: 100%;
+        height: 100%;
+        gap: 14px;
+    }
+
+    .column-panel {
+        overflow: hidden;
+        border-left: 1px solid rgba(0, 68, 170, 0.5);
+        border-right: 1px solid rgba(0, 68, 170, 0.5);
+        padding: 0 4px;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        font-family: 'Courier New', Courier, monospace;
+        table-layout: fixed;
+    }
+
+    th {
+        color: #ffff00;
+        border-bottom: 2px solid #0044aa;
+        padding: var(--header-py, 6px) 3px;
+        font-size: var(--header-fs, 0.95rem);
+        text-align: center;
+        white-space: nowrap;
+        overflow: hidden;
+    }
+
+    td {
+        padding: var(--row-py, 6px) 3px;
+        text-align: center;
+        border-bottom: 1px solid #002b66;
+        font-size: var(--row-fs, 1.1rem);
+        font-weight: bold;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .col-rank  { width: 8%; }
+    .col-team  { width: 47%; }
+    .col-total { width: 15%; }
+    .col-teli  { width: 10%; }
+    .col-tarol { width: 10%; }
+    .col-ures  { width: 10%; }
+
+    .rank-col { color: #ffffff; text-align: center; }
+    .team-col { text-align: left; font-family: sans-serif; color: #00ff66; }
+    .stat-col { color: #8b949e; }
+    .total-col { font-weight: bold; font-size: calc(var(--row-fs, 1.1rem) * 1.12); }
+
+    .color-green  { color: #00ff66 !important; text-shadow: 0 0 5px rgba(0, 255, 102, 0.4); }
+    .color-yellow { color: #ffff00 !important; text-shadow: 0 0 5px rgba(255, 255, 0, 0.4); }
+    .color-red    { color: #ff3333 !important; text-shadow: 0 0 5px rgba(255, 51, 51, 0.4); }
+
+    tr.top3 { background-color: rgba(0, 68, 170, 0.4); }
+    tr.top3 .rank-col { color: #ffff00; font-size: calc(var(--row-fs, 1.1rem) * 1.08); }
+</style>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+</head>
+<body>
+
+<div class="board-container">
+    <header>
+        <div class="header-left">
+            <span class="status-dot" id="statusDot"></span>
+            <button class="fullscreen-btn" onclick="toggleFullScreen()">Teljes képernyő</button>
+            <button class="cat-switch-btn" id="catSwitchBtn" onclick="nextCategory()">Kategória →</button>
+        </div>
+        <h1 id="boardTitle">KARÁCSONY KUPA 2027. - CSAPAT</h1>
+        <div class="header-right" id="clockDisplay">00:00</div>
+    </header>
+
+    <div class="content-area" id="contentArea">
+        <div class="columns-wrapper" id="columnsWrapper"></div>
+    </div>
+</div>
+
+<script>
+const firebaseConfig = {
+    apiKey: "aizasyd8o7xyctxtjlqcm8z-29xtbopbxrybjom",
+    authDomain: "teke-eredmenyek.firebaseapp.com",
+    databaseURL: "https://teke-eredmenyek-default-rtdb.firebaseio.com",
+    projectId: "teke-eredmenyek",
+    storageBucket: "teke-eredmenyek.appspot.com"
+};
+
+if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+let activeCatId = '';
+let categories = [];
+let categoriesData = {};
+let autoRotateTimer = null;
+
+function updateClock() {
+    const now = new Date();
+    const h = String(now.getHours()).padStart(2, '0');
+    const m = String(now.getMinutes()).padStart(2, '0');
+    document.getElementById('clockDisplay').innerText = `${h}:${m}`;
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+function toggleFullScreen() {
+    if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+    } else if (document.exitFullscreen) {
+        document.exitFullscreen();
+    }
+}
+
+db.ref('.info/connected').on('value', (snap) => {
+    document.getElementById('statusDot').className = snap.val() === true ? 'status-dot connected' : 'status-dot';
+});
+
+db.ref('karikupa_csapat').on('value', (snapshot) => {
+    const val = snapshot.val();
+    if (val) {
+        categoriesData = val.data || {};
+        if (Array.isArray(val.categories)) {
+            categories = val.categories.filter(Boolean);
+        } else if (val.categories && typeof val.categories === 'object') {
+            categories = Object.values(val.categories).filter(Boolean);
+        } else {
+            categories = Object.keys(categoriesData).map(id => ({ id, name: categoriesData[id].title || id }));
+        }
+
+        if (categories.length > 0) {
+            if (!activeCatId || !categories.find(c => c.id === activeCatId)) {
+                activeCatId = categories[0].id;
+            }
+        }
+        updateCategoryButton();
+        renderCurrentCategory();
+    }
+});
+
+function updateCategoryButton() {
+    const btn = document.getElementById('catSwitchBtn');
+    if (!btn) return;
+    if (categories.length <= 1) {
+        btn.innerText = 'Kategória →';
+        return;
+    }
+    const idx = categories.findIndex(c => c.id === activeCatId);
+    const nextIdx = (idx + 1) % categories.length;
+    btn.innerText = `${idx + 1}/${categories.length} · Következő →`;
+    btn.title = `Következő kategória: ${categories[nextIdx].name}`;
+}
+
+function nextCategory() {
+    if (categories.length > 1) {
+        const idx = categories.findIndex(c => c.id === activeCatId);
+        const nextIdx = (idx + 1) % categories.length;
+        activeCatId = categories[nextIdx].id;
+        updateCategoryButton();
+        renderCurrentCategory();
+        startAutoRotate();
+    }
+}
+
+function startAutoRotate() {
+    if (autoRotateTimer) clearInterval(autoRotateTimer);
+    autoRotateTimer = setInterval(() => {
+        if (categories.length > 1) {
+            const idx = categories.findIndex(c => c.id === activeCatId);
+            const nextIdx = (idx + 1) % categories.length;
+            activeCatId = categories[nextIdx].id;
+            updateCategoryButton();
+            renderCurrentCategory();
+        }
+    }, 60000);
+}
+startAutoRotate();
+
+document.addEventListener('keydown', (e) => {
+    if (categories.length <= 1) return;
+    const idx = categories.findIndex(c => c.id === activeCatId);
+    if (e.key === 'ArrowRight') {
+        activeCatId = categories[(idx + 1) % categories.length].id;
+        updateCategoryButton();
+        renderCurrentCategory();
+        startAutoRotate();
+    } else if (e.key === 'ArrowLeft') {
+        activeCatId = categories[(idx - 1 + categories.length) % categories.length].id;
+        updateCategoryButton();
+        renderCurrentCategory();
+        startAutoRotate();
+    }
+});
+
+function getTotalColorClass(val) {
+    const num = Number(val) || 0;
+    if (num === 0) return '';
+    if (num > 2400) return 'color-green';
+    if (num < 2000) return 'color-red';
+    return 'color-yellow';
+}
+
+function getUresColorClass(val) {
+    const num = Number(val) || 0;
+    if (num === 0) return 'color-green';
+    if (num <= 15) return 'color-yellow';
+    return 'color-red';
+}
+
+function fillColumnsSequentially(ranked, maxRowsPerCol, cols = 3) {
+    const buckets = Array.from({ length: cols }, () => []);
+    let colIdx = 0;
+
+    for (const item of ranked) {
+        while (colIdx < cols - 1 && buckets[colIdx].length >= maxRowsPerCol) {
+            colIdx++;
+        }
+        buckets[colIdx].push(item);
+    }
+    return buckets;
+}
+
+function renderCurrentCategory() {
+    updateCategoryButton();
+    const catMeta = categories.find(c => c.id === activeCatId);
+    const cat = categoriesData[activeCatId] || { title: catMeta ? catMeta.name : 'KARÁCSONY KUPA 2027. - CSAPAT', teams: [] };
+    document.getElementById('boardTitle').innerText = (cat.title || (catMeta && catMeta.name) || 'KARÁCSONY KUPA 2027. - CSAPAT').toUpperCase();
+
+    const rawTeams = Array.isArray(cat.teams) ? cat.teams : (cat.teams ? Object.values(cat.teams) : []);
+
+    const sorted = [...rawTeams]
+        .filter(Boolean)
+        .map(t => ({
+            ...t,
+            totalNum: Number(t.total) || 0,
+            teliNum: Number(t.teli) || 0,
+            tarolNum: Number(t.tarol) || 0,
+            uresNum: Number(t.ures) || 0
+        }))
+        .sort((a, b) => {
+            if (b.totalNum !== a.totalNum) return b.totalNum - a.totalNum;
+            if (b.tarolNum !== a.tarolNum) return b.tarolNum - a.tarolNum;
+            if (a.uresNum !== b.uresNum) return a.uresNum - b.uresNum;
+            return String(a.name || '').localeCompare(String(b.name || ''), 'hu');
+        });
+
+    let currentRank = 1;
+    const ranked = sorted.map((team, index) => {
+        if (index > 0) {
+            const prev = sorted[index - 1];
+            if (team.totalNum !== prev.totalNum || team.tarolNum !== prev.tarolNum || team.uresNum !== prev.uresNum) {
+                currentRank = index + 1;
+            }
+        }
+        return { ...team, rank: currentRank };
+    });
+
+    const contentArea = document.getElementById('contentArea');
+    const availH = Math.max(120, contentArea.clientHeight);
+    const totalCount = ranked.length;
+    const cols = 3;
+
+    let best = { fs: 16, py: 5, hfs: 14, hpy: 5, maxRowsPerCol: Math.max(1, Math.ceil(totalCount / cols)) };
+    let found = false;
+
+    for (let fs = 22; fs >= 8; fs -= 0.5) {
+        const py = Math.max(1.5, Math.round(fs * 0.35 * 10) / 10);
+        const hfs = Math.max(9, Math.round(fs * 0.88 * 10) / 10);
+        const hpy = Math.max(2.5, py);
+        const rowH = fs * 1.25 + py * 2 + 1;
+        const headH = hfs * 1.25 + hpy * 2 + 2;
+
+        const maxRowsPerCol = Math.max(1, Math.floor((availH - headH) / rowH));
+        if (maxRowsPerCol * cols >= totalCount) {
+            best = { fs, py, hfs, hpy, maxRowsPerCol };
+            found = true;
+            break;
+        }
+    }
+
+    if (!found) {
+        const fs = 8;
+        const py = 1.5;
+        const hfs = 9;
+        const hpy = 2.5;
+        const rowH = fs * 1.25 + py * 2 + 1;
+        const headH = hfs * 1.25 + hpy * 2 + 2;
+        const maxRowsPerCol = Math.max(1, Math.floor((availH - headH) / rowH));
+        best = { fs, py, hfs, hpy, maxRowsPerCol };
+    }
+
+    const columns = fillColumnsSequentially(ranked, best.maxRowsPerCol, cols);
+
+    const wrapper = document.getElementById('columnsWrapper');
+    wrapper.style.setProperty('--row-fs', `${best.fs}px`);
+    wrapper.style.setProperty('--row-py', `${best.py}px`);
+    wrapper.style.setProperty('--header-fs', `${best.hfs}px`);
+    wrapper.style.setProperty('--header-py', `${best.hpy}px`);
+    wrapper.innerHTML = '';
+
+    for (let c = 0; c < cols; c++) {
+        const slice = columns[c] || [];
+
+        const panel = document.createElement('div');
+        panel.className = 'column-panel';
+
+        const rowsHTML = slice.map(team => `
+            <tr class="${team.rank <= 3 && team.totalNum > 0 ? 'top3' : ''}">
+                <td class="rank-col">${team.rank}.</td>
+                <td class="team-col">${team.name || '-'}</td>
+                <td class="total-col ${getTotalColorClass(team.totalNum)}">${team.totalNum}</td>
+                <td class="stat-col">${team.teliNum}</td>
+                <td class="stat-col">${team.tarolNum}</td>
+                <td class="stat-col ${getUresColorClass(team.uresNum)}">${team.uresNum}</td>
+            </tr>
+        `).join('');
+
+        panel.innerHTML = `
+            <table>
+                <colgroup>
+                    <col class="col-rank">
+                    <col class="col-team">
+                    <col class="col-total">
+                    <col class="col-teli">
+                    <col class="col-tarol">
+                    <col class="col-ures">
+                </colgroup>
+                <thead>
+                    <tr>
+                        <th class="rank-col">#</th>
+                        <th class="team-col">Csapat</th>
+                        <th class="total-col">Össz.</th>
+                        <th>Teli</th>
+                        <th>Tarol</th>
+                        <th>Üres</th>
+                    </tr>
+                </thead>
+                <tbody>${rowsHTML}</tbody>
+            </table>
+        `;
+        wrapper.appendChild(panel);
+    }
+}
+
+window.addEventListener('resize', renderCurrentCategory);
+</script>
+</body>
+</html>
