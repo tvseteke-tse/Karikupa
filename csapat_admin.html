@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<title>Karácsony kupa 2027. - Csapat Admin</title>
+<style>
+    * { box-sizing: border-box; }
+    body {
+        margin: 0;
+        padding: 20px;
+        background-color: #00122e;
+        color: #ffffff;
+        font-family: 'Segoe UI', Arial, sans-serif;
+    }
+
+    .admin-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        background: #001c47;
+        border: 2px solid #0044aa;
+        border-radius: 10px;
+        padding: 20px;
+        box-shadow: 0 0 25px rgba(0, 50, 150, 0.5);
+    }
+
+    .top-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        border-bottom: 2px solid #0044aa;
+        padding-bottom: 14px;
+        margin-bottom: 18px;
+    }
+
+    h1 {
+        margin: 0;
+        color: #ffff00;
+        font-size: 1.6rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .status-box {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 0.9rem;
+        color: #cbd5e1;
+    }
+
+    .status-dot {
+        width: 11px;
+        height: 11px;
+        border-radius: 50%;
+        background: #ff3333;
+        box-shadow: 0 0 8px #ff3333;
+    }
+    .status-dot.connected {
+        background: #00ff66;
+        box-shadow: 0 0 8px #00ff66;
+    }
+
+    .cat-bar {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 16px;
+    }
+
+    .cat-btn {
+        background: #002b66;
+        color: #ffffff;
+        border: 1px solid #0044aa;
+        padding: 8px 14px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: bold;
+    }
+    .cat-btn.active {
+        background: #0055ff;
+        color: #ffff00;
+        border-color: #ffff00;
+    }
+
+    .panel {
+        background: rgba(0, 18, 46, 0.65);
+        border: 1px solid #003c99;
+        border-radius: 8px;
+        padding: 15px;
+        margin-bottom: 18px;
+    }
+
+    .row-controls {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        align-items: center;
+        margin-bottom: 12px;
+    }
+
+    input[type="text"],
+    input[type="number"] {
+        background: #00122e;
+        color: #ffffff;
+        border: 1px solid #0055aa;
+        border-radius: 5px;
+        padding: 7px 10px;
+        font-size: 0.95rem;
+    }
+    input[type="number"] {
+        width: 90px;
+        text-align: right;
+        font-family: 'Courier New', Courier, monospace;
+    }
+    input.team-name-input {
+        width: 240px;
+        color: #00ff66;
+        font-weight: bold;
+    }
+    input.cat-title-input {
+        width: 300px;
+        color: #ffff00;
+        font-weight: bold;
+    }
+
+    button {
+        background: #003882;
+        color: #ffffff;
+        border: 1px solid #0066cc;
+        padding: 7px 14px;
+        border-radius: 5px;
+        cursor: pointer;
+        font-weight: bold;
+        font-size: 0.9rem;
+    }
+    button:hover { background: #0055ff; color: #ffff00; }
+    button.btn-save { background: #007a3d; border-color: #00ff66; color: #ffffff; }
+    button.btn-save:hover { background: #00994d; }
+    button.btn-danger { background: #7a1414; border-color: #ff4d4d; }
+    button.btn-danger:hover { background: #a31919; }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 8px;
+    }
+    th, td {
+        padding: 8px 6px;
+        border-bottom: 1px solid #002b66;
+        text-align: left;
+    }
+    th {
+        color: #ffff00;
+        font-size: 0.9rem;
+        background: #002255;
+    }
+    td.num-cell, th.num-cell { text-align: right; }
+    td.actions-cell, th.actions-cell { text-align: right; width: 90px; }
+
+    .toast {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        background: #007a3d;
+        color: #ffffff;
+        border: 1px solid #00ff66;
+        padding: 10px 18px;
+        border-radius: 6px;
+        font-weight: bold;
+        display: none;
+        box-shadow: 0 4px 16px rgba(0,0,0,0.5);
+    }
+</style>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+</head>
+<body>
+
+<div class="admin-container">
+    <div class="top-bar">
+        <h1>Karácsony kupa 2027. – Csapat Admin</h1>
+        <div class="status-box">
+            <span class="status-dot" id="statusDot"></span>
+            <span id="statusText">Kapcsolódás...</span>
+            <button class="btn-save" onclick="saveToFirebase()">Mentés Firebase-be</button>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="cat-bar" id="catBar"></div>
+        <div class="row-controls">
+            <input type="text" id="newCatName" placeholder="Új kategória neve (pl. Felnőtt Csapat)">
+            <button onclick="addCategory()">+ Új kategória</button>
+            <button class="btn-danger" onclick="deleteCurrentCategory()">Aktuális kategória törlése</button>
+        </div>
+        <div class="row-controls" style="margin-bottom: 0;">
+            <label for="catTitleInput">Kijelző címe:</label>
+            <input type="text" id="catTitleInput" class="cat-title-input" oninput="updateCurrentCategoryTitle(this.value)">
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="row-controls">
+            <input type="text" id="newTeamName" class="team-name-input" placeholder="Csapat neve">
+            <input type="number" id="newTeamTotal" placeholder="Össz." value="0">
+            <input type="number" id="newTeamTeli" placeholder="Teli" value="0">
+            <input type="number" id="newTeamTarol" placeholder="Tarol" value="0">
+            <input type="number" id="newTeamUres" placeholder="Üres" value="0">
+            <button onclick="addTeam()">+ Csapat hozzáadása</button>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th style="width: 45px;">#</th>
+                    <th>Csapat neve</th>
+                    <th class="num-cell">Össz.</th>
+                    <th class="num-cell">Teli</th>
+                    <th class="num-cell">Tarol</th>
+                    <th class="num-cell">Üres</th>
+                    <th class="actions-cell">Művelet</th>
+                </tr>
+            </thead>
+            <tbody id="teamsTableBody"></tbody>
+        </table>
+    </div>
+</div>
+
+<div class="toast" id="toastBox">Mentve a Firebase-be!</div>
+
+<script>
+const firebaseConfig = {
+    apiKey: "aizasyd8o7xyctxtjlqcm8z-29xtbopbxrybjom",
+    authDomain: "teke-eredmenyek.firebaseapp.com",
+    databaseURL: "https://teke-eredmenyek-default-rtdb.firebaseio.com",
+    projectId: "teke-eredmenyek",
+    storageBucket: "teke-eredmenyek.appspot.com"
+};
+
+if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+const dbRef = db.ref('karikupa_csapat');
+
+let categories = [];
+let categoriesData = {};
+let activeCatId = '';
+let isInitialLoaded = false;
+
+db.ref('.info/connected').on('value', (snap) => {
+    const ok = snap.val() === true;
+    document.getElementById('statusDot').className = ok ? 'status-dot connected' : 'status-dot';
+    document.getElementById('statusText').innerText = ok ? 'Online (Firebase)' : 'Kapcsolódás...';
+});
+
+dbRef.on('value', (snapshot) => {
+    if (isInitialLoaded) return;
+    isInitialLoaded = true;
+    const val = snapshot.val() || {};
+    categoriesData = val.data || {};
+    if (Array.isArray(val.categories)) {
+        categories = val.categories.filter(Boolean);
+    } else if (val.categories && typeof val.categories === 'object') {
+        categories = Object.values(val.categories).filter(Boolean);
+    } else {
+        categories = [];
+    }
+
+    if (categories.length === 0) {
+        const defaultId = 'csapat_cat_1';
+        categories = [{ id: defaultId, name: 'Felnőtt Csapat' }];
+        categoriesData[defaultId] = { title: 'Felnőtt Csapat', teams: [] };
+    }
+
+    activeCatId = categories[0].id;
+    renderAll();
+});
+
+function showToast(msg) {
+    const box = document.getElementById('toastBox');
+    box.innerText = msg;
+    box.style.display = 'block';
+    setTimeout(() => { box.style.display = 'none'; }, 2200);
+}
+
+function renderAll() {
+    renderCategoryBar();
+    renderCategoryForm();
+    renderTeamsTable();
+}
+
+function renderCategoryBar() {
+    const bar = document.getElementById('catBar');
+    bar.innerHTML = '';
+    categories.forEach(cat => {
+        const btn = document.createElement('button');
+        btn.className = `cat-btn ${cat.id === activeCatId ? 'active' : ''}`;
+        btn.innerText = cat.name;
+        btn.onclick = () => {
+            activeCatId = cat.id;
+            renderAll();
+        };
+        bar.appendChild(btn);
+    });
+}
+
+function renderCategoryForm() {
+    const catMeta = categories.find(c => c.id === activeCatId);
+    if (!categoriesData[activeCatId]) {
+        categoriesData[activeCatId] = { title: catMeta ? catMeta.name : '', teams: [] };
+    }
+    document.getElementById('catTitleInput').value = categoriesData[activeCatId].title || (catMeta ? catMeta.name : '');
+}
+
+function updateCurrentCategoryTitle(val) {
+    if (!categoriesData[activeCatId]) categoriesData[activeCatId] = { title: '', teams: [] };
+    categoriesData[activeCatId].title = val;
+}
+
+function addCategory() {
+    const input = document.getElementById('newCatName');
+    const name = input.value.trim();
+    if (!name) return;
+    const id = 'csapat_cat_' + Date.now();
+    categories.push({ id, name });
+    categoriesData[id] = { title: name, teams: [] };
+    activeCatId = id;
+    input.value = '';
+    renderAll();
+    saveToFirebase();
+}
+
+function deleteCurrentCategory() {
+    if (categories.length <= 1) {
+        alert('Legalább egy kategóriának maradnia kell!');
+        return;
+    }
+    if (!confirm('Biztosan törlöd az aktuális kategóriát?')) return;
+    categories = categories.filter(c => c.id !== activeCatId);
+    delete categoriesData[activeCatId];
+    activeCatId = categories[0].id;
+    renderAll();
+    saveToFirebase();
+}
+
+function getTeamsList() {
+    if (!categoriesData[activeCatId]) categoriesData[activeCatId] = { title: '', teams: [] };
+    if (!Array.isArray(categoriesData[activeCatId].teams)) {
+        categoriesData[activeCatId].teams = categoriesData[activeCatId].teams
+            ? Object.values(categoriesData[activeCatId].teams).filter(Boolean)
+            : [];
+    }
+    return categoriesData[activeCatId].teams;
+}
+
+function addTeam() {
+    const nameEl = document.getElementById('newTeamName');
+    const name = nameEl.value.trim();
+    if (!name) return;
+
+    const teams = getTeamsList();
+    teams.push({
+        name,
+        total: Number(document.getElementById('newTeamTotal').value) || 0,
+        teli: Number(document.getElementById('newTeamTeli').value) || 0,
+        tarol: Number(document.getElementById('newTeamTarol').value) || 0,
+        ures: Number(document.getElementById('newTeamUres').value) || 0
+    });
+
+    nameEl.value = '';
+    document.getElementById('newTeamTotal').value = 0;
+    document.getElementById('newTeamTeli').value = 0;
+    document.getElementById('newTeamTarol').value = 0;
+    document.getElementById('newTeamUres').value = 0;
+
+    renderTeamsTable();
+    saveToFirebase();
+}
+
+function updateTeamField(index, field, value) {
+    const teams = getTeamsList();
+    if (!teams[index]) return;
+    teams[index][field] = field === 'name' ? value : (Number(value) || 0);
+}
+
+function removeTeam(index) {
+    const teams = getTeamsList();
+    teams.splice(index, 1);
+    renderTeamsTable();
+    saveToFirebase();
+}
+
+function renderTeamsTable() {
+    const tbody = document.getElementById('teamsTableBody');
+    const teams = getTeamsList();
+    tbody.innerHTML = '';
+
+    teams.forEach((team, idx) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td>${idx + 1}.</td>
+            <td><input type="text" class="team-name-input" value="${(team.name || '').replace(/"/g, '&quot;')}" onchange="updateTeamField(${idx}, 'name', this.value); saveToFirebase();"></td>
+            <td class="num-cell"><input type="number" value="${team.total || 0}" onchange="updateTeamField(${idx}, 'total', this.value); saveToFirebase();"></td>
+            <td class="num-cell"><input type="number" value="${team.teli || 0}" onchange="updateTeamField(${idx}, 'teli', this.value); saveToFirebase();"></td>
+            <td class="num-cell"><input type="number" value="${team.tarol || 0}" onchange="updateTeamField(${idx}, 'tarol', this.value); saveToFirebase();"></td>
+            <td class="num-cell"><input type="number" value="${team.ures || 0}" onchange="updateTeamField(${idx}, 'ures', this.value); saveToFirebase();"></td>
+            <td class="actions-cell"><button class="btn-danger" onclick="removeTeam(${idx})">Törlés</button></td>
+        `;
+        tbody.appendChild(tr);
+    });
+}
+
+function saveToFirebase() {
+    dbRef.set({
+        categories,
+        data: categoriesData
+    }).then(() => {
+        showToast('Csapat adatok mentve a Firebase-be!');
+    }).catch(err => {
+        alert('Mentési hiba: ' + err.message);
+    });
+}
+</script>
+</body>
+</html>
