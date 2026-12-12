@@ -42,7 +42,7 @@
         display: flex;
         align-items: center;
         gap: 12px;
-        min-width: 220px;
+        min-width: 240px;
     }
 
     .connection-status {
@@ -86,6 +86,18 @@
     }
     .fullscreen-btn:hover { background: #0055ff; color: #ffff00; }
 
+    /* Kategória számláló jelző (pl. 1 / 4) */
+    .page-indicator {
+        font-size: 0.9rem;
+        color: #8b949e;
+        font-family: 'Courier New', Courier, monospace;
+        font-weight: bold;
+        background: #00122e;
+        padding: 3px 8px;
+        border-radius: 4px;
+        border: 1px solid #003380;
+    }
+
     h1 {
         margin: 0;
         font-size: 1.8rem;
@@ -102,7 +114,7 @@
     }
 
     .header-right {
-        min-width: 220px;
+        min-width: 240px;
         text-align: right;
         font-size: 1.4rem;
         font-weight: bold;
@@ -195,6 +207,7 @@
                 <span id="statusText">Kapcsolódás...</span>
             </div>
             <button class="fullscreen-btn" onclick="toggleFullScreen()">Teljes képernyő</button>
+            <span class="page-indicator" id="pageIndicator" title="Automatikus váltás: 60 mp (Nyilakkal tesztelhető)">1 / 1</span>
         </div>
         <h1 id="boardTitle">KARÁCSONY KUPA 2027.</h1>
         <div class="header-right" id="clockDisplay">00:00</div>
@@ -222,7 +235,6 @@ let categoriesData = {};
 let activeCatIndex = 0;
 let autoRotateTimer = null;
 let isConnected = false;
-let fallbackTimer = null;
 
 // Óra frissítés (másodpercek nélkül)
 function updateClock() {
@@ -240,12 +252,23 @@ function toggleFullScreen() {
         document.documentElement.requestFullscreen().catch(err => {
             console.error("Hiba történt a teljes képernyőre váltáskor:", err);
         });
-    } else {
-        if (document.exitFullscreen) {
-            document.exitFullscreen();
-        }
+    } else if (document.exitFullscreen) {
+        document.exitFullscreen();
     }
 }
+
+// Rejtett billentyűparancsok teszteléshez (Jobbra/Balra nyíl)
+document.addEventListener('keydown', (e) => {
+    if (categories.length <= 1) return;
+    if (e.key === 'ArrowRight') {
+        nextCategory();
+        startAutoRotate(); // Időzítő újraindítása
+    } else if (e.key === 'ArrowLeft') {
+        activeCatIndex = (activeCatIndex - 1 + categories.length) % categories.length;
+        renderCurrentCategory();
+        startAutoRotate();
+    }
+});
 
 // Firebase kapcsolat figyelése
 db.ref('.info/connected').on('value', (snap) => {
@@ -261,13 +284,30 @@ db.ref('.info/connected').on('value', (snap) => {
     }
 });
 
+// Segédfüggvény: Firebase objektumok biztonságos tömbbé alakítása
+function normalizeArray(data) {
+    if (!data) return [];
+    if (Array.isArray(data)) return data.filter(item => item != null);
+    if (typeof data === 'object') return Object.values(data).filter(item => item != null);
+    return [];
+}
+
 // Adatok betöltése Firebase-ből
 db.ref('karikupa_egyeni').on('value', (snapshot) => {
     const val = snapshot.val();
     if (val) {
-        if (fallbackTimer) clearTimeout(fallbackTimer);
-        categories = val.categories || [];
+        // Kategóriák biztos kinyerése (akár tömb, akár objektum a Firebase-ben)
+        categories = normalizeArray(val.categories);
         categoriesData = val.data || {};
+
+        // Ha a 'categories' lista üres lenne, de a 'data' alatt vannak kulcsok, generáljuk ki onnan
+        if (categories.length === 0 && Object.keys(categoriesData).length > 0) {
+            categories = Object.keys(categoriesData).map(key => ({
+                id: key,
+                name: categoriesData[key].title || key
+            }));
+        }
+
         if (activeCatIndex >= categories.length) {
             activeCatIndex = 0;
         }
@@ -277,54 +317,17 @@ db.ref('karikupa_egyeni').on('value', (snapshot) => {
     console.error("Firebase olvasási hiba:", error);
 });
 
-// 2.5mp után ha nincs adat, mintaadatok betöltése előnézethez
-fallbackTimer = setTimeout(() => {
-    if (categories.length === 0) {
-        loadMockData();
+function nextCategory() {
+    if (categories.length > 1) {
+        activeCatIndex = (activeCatIndex + 1) % categories.length;
+        renderCurrentCategory();
     }
-}, 2500);
-
-function loadMockData() {
-    categories = [
-        { id: 'cat1', name: 'Felnőtt Férfi' },
-        { id: 'cat2', name: 'Felnőtt Női' }
-    ];
-    categoriesData = {
-        'cat1': {
-            title: 'Felnőtt Férfi Egyéni',
-            players: Array.from({length: 32}, (_, i) => ({
-                name: i === 0 ? 'Kecskeméti Szebasztián' : `Versenyző ${i+1}`,
-                team: 'Tiszakécske TSE',
-                total: Math.max(450, 630 - (i * 4)),
-                teli: 380,
-                tarol: Math.max(150, 250 - i),
-                ures: i % 5
-            }))
-        },
-        'cat2': {
-            title: 'Felnőtt Női Egyéni',
-            players: Array.from({length: 24}, (_, i) => ({
-                name: i === 0 ? 'Goórné Fodor Eszter' : `Játékos ${i+1}`,
-                team: 'Szolnoki MÁV',
-                total: Math.max(420, 580 - (i * 5)),
-                teli: 350,
-                tarol: Math.max(120, 230 - i),
-                ures: (i + 2) % 6
-            }))
-        }
-    };
-    renderCurrentCategory();
 }
 
 // 60 másodperces automatikus lapváltás
 function startAutoRotate() {
     if (autoRotateTimer) clearInterval(autoRotateTimer);
-    autoRotateTimer = setInterval(() => {
-        if (categories.length > 1) {
-            activeCatIndex = (activeCatIndex + 1) % categories.length;
-            renderCurrentCategory();
-        }
-    }, 60000);
+    autoRotateTimer = setInterval(nextCategory, 60000);
 }
 startAutoRotate();
 
@@ -344,16 +347,22 @@ function getUresColorClass(val) {
 // Fő renderelő és dinamikus méretező motor
 function renderCurrentCategory() {
     if (categories.length === 0) return;
+    
+    // Oldalszámláló frissítése (pl. 1 / 4)
+    document.getElementById('pageIndicator').innerText = `${activeCatIndex + 1} / ${categories.length}`;
+
     const catMeta = categories[activeCatIndex];
     const catData = categoriesData[catMeta.id] || { title: catMeta.name, players: [] };
     
     document.getElementById('boardTitle').innerText = (catData.title || catMeta.name).toUpperCase();
 
-    const players = catData.players || [];
+    // A játékosok listáját is biztonságosan tömbbé alakítjuk
+    const players = normalizeArray(catData.players);
+    
     const sorted = [...players].sort((a, b) => {
-        if (b.total !== a.total) return b.total - a.total;
-        if (b.tarol !== a.tarol) return b.tarol - a.tarol;
-        if (a.ures !== b.ures) return a.ures - b.ures;
+        if ((b.total || 0) !== (a.total || 0)) return (b.total || 0) - (a.total || 0);
+        if ((b.tarol || 0) !== (a.tarol || 0)) return (b.tarol || 0) - (a.tarol || 0);
+        if ((a.ures || 0) !== (b.ures || 0)) return (a.ures || 0) - (b.ures || 0);
         return 0;
     });
 
@@ -362,7 +371,6 @@ function renderCurrentCategory() {
     const availableWidth = contentArea.clientWidth - 30;
     const availableHeight = contentArea.clientHeight - 10;
 
-    // Oszlopszám és betűméret kiszámítása a tökéletes görgetésmentes megjelenítéshez
     let bestCols = 1;
     let bestFontSize = 15;
     let bestPaddingY = 5;
@@ -378,7 +386,7 @@ function renderCurrentCategory() {
             const py = Math.max(2, fs * 0.32);
             const hfs = Math.max(10, fs * 0.85);
             const hpy = Math.max(3, py * 0.8);
-            const rowHeight = (fs * 1.4) + (py * 2) + 1; // 1px border
+            const rowHeight = (fs * 1.4) + (py * 2) + 1;
             const headerHeight = hfs + (hpy * 2) + 4;
             const totalPanelHeight = headerHeight + (rowsPerCol * rowHeight);
 
@@ -394,11 +402,10 @@ function renderCurrentCategory() {
         }
     }
 
-    // Ha nagyon sok a sor, kényszerítsük ki a több oszlopot
     if (totalCount > 24 && bestCols === 1) bestCols = 2;
     if (totalCount > 40 && bestCols === 2) bestCols = 3;
 
-    const rowsPerCol = Math.ceil(totalCount / bestCols);
+    const rowsPerCol = Math.max(1, Math.ceil(totalCount / bestCols));
     const wrapper = document.getElementById('columnsWrapper');
     wrapper.style.gridTemplateColumns = `repeat(${bestCols}, minmax(0, 1fr))`;
     wrapper.innerHTML = '';
