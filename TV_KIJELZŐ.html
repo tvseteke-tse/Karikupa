@@ -2,7 +2,7 @@
 <html lang="hu">
 <head>
 <meta charset="UTF-8">
-<title>Karácsony kupa 2027. - Összesített Élő Ranglista</title>
+<title>Karácsony kupa 2026. - Összesített Élő Ranglista</title>
 <style>
     * { box-sizing: border-box; }
     html, body {
@@ -182,7 +182,12 @@
     .i-col-ures  { width: 9%; }
 
     .rank-col { color: #ffffff; text-align: center; }
-    .name-col { text-align: left; font-family: sans-serif; color: #ffff00; }
+    .name-col {
+        text-align: left;
+        font-family: sans-serif;
+        color: #ffff00;
+        font-size: var(--name-fs, var(--row-fs, 1.1rem));
+    }
     .team-col { text-align: left; font-family: sans-serif; color: #00ff66; }
     .indiv-team-col { text-align: left; font-family: sans-serif; color: #00ff66; font-size: calc(var(--row-fs, 1.1rem) * 0.9); }
     .stat-col { color: #8b949e; }
@@ -235,7 +240,7 @@ let teamData = {};
 let indivCategories = [];
 let indivData = {};
 
-let allCategories = []; // { uid, id, type: 'team' | 'indiv', name }
+let allCategories = [];
 let activeUid = '';
 let autoRotateTimer = null;
 
@@ -483,6 +488,26 @@ function calculateBestFont(totalCount, availH, cols = 3) {
     return best;
 }
 
+function fitNameCells(baseFs) {
+    const cells = document.querySelectorAll('.name-col');
+    const minFs = Math.max(8, baseFs * 0.62);
+
+    cells.forEach(cell => {
+        cell.style.removeProperty('--name-fs');
+        cell.style.fontSize = `${baseFs}px`;
+
+        const availW = cell.clientWidth - 6;
+        if (availW <= 0) return;
+
+        let currentFs = baseFs;
+        while (cell.scrollWidth > cell.clientWidth && currentFs > minFs) {
+            currentFs = Math.max(minFs, +(currentFs - 0.5).toFixed(1));
+            cell.style.fontSize = `${currentFs}px`;
+        }
+        cell.style.setProperty('--name-fs', `${currentFs}px`);
+    });
+}
+
 function renderCurrentCategory() {
     updateCategoryButton();
     const catMeta = allCategories.find(c => c.uid === activeUid);
@@ -628,6 +653,8 @@ function renderCurrentCategory() {
 
         wrapper.appendChild(panel);
     }
+
+    requestAnimationFrame(() => fitNameCells(best.fs));
 }
 
 window.addEventListener('resize', renderCurrentCategory);
