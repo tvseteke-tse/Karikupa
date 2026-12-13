@@ -508,32 +508,42 @@ function getOptimalColumns(availW) {
     return 3;
 }
 
-function splitIntoColumns(ranked, cols) {
+function fillColumnsSequentially(ranked, maxRowsPerCol, cols) {
     if (cols <= 1) return [ranked];
-    const perCol = Math.ceil(ranked.length / cols);
-    const buckets = [];
-    for (let c = 0; c < cols; c++) {
-        buckets.push(ranked.slice(c * perCol, (c + 1) * perCol));
+    const buckets = Array.from({ length: cols }, () => []);
+    let colIdx = 0;
+
+    for (const item of ranked) {
+        while (colIdx < cols - 1 && buckets[colIdx].length >= maxRowsPerCol) {
+            colIdx++;
+        }
+        buckets[colIdx].push(item);
     }
     return buckets;
 }
 
-function getFontSettings(availW) {
-    if (isMobileView()) {
+function getFontAndRowsSettings(totalCount, availW, availH, cols) {
+    if (isMobileView() || cols <= 1) {
         return {
             fs: availW < 400 ? 12.5 : 14,
             py: 8,
             hfs: availW < 400 ? 10.5 : 11.5,
-            hpy: 7
+            hpy: 7,
+            maxRowsPerCol: totalCount
         };
     }
+
     const fs = Math.min(20, Math.max(13, Math.round((availW / 95) * 10) / 10));
-    return {
-        fs,
-        py: Math.max(4, Math.round(fs * 0.35 * 10) / 10),
-        hfs: Math.max(10.5, Math.round(fs * 0.86 * 10) / 10),
-        hpy: Math.max(4, Math.round(fs * 0.32 * 10) / 10)
-    };
+    const py = Math.max(4, Math.round(fs * 0.35 * 10) / 10);
+    const hfs = Math.max(10.5, Math.round(fs * 0.86 * 10) / 10);
+    const hpy = Math.max(4, Math.round(fs * 0.32 * 10) / 10);
+
+    const rowH = fs * 1.25 + py * 2 + 1;
+    const headH = hfs * 1.25 + hpy * 2 + 2;
+    const fitRows = Math.max(1, Math.floor((Math.max(200, availH) - headH) / rowH));
+    const maxRowsPerCol = Math.max(fitRows, Math.ceil(totalCount / cols));
+
+    return { fs, py, hfs, hpy, maxRowsPerCol };
 }
 
 function fitNameCells(baseFs) {
@@ -607,9 +617,10 @@ function renderCurrentCategory() {
 
     const contentArea = document.getElementById('contentArea');
     const availW = Math.max(280, contentArea.clientWidth);
+    const availH = Math.max(200, window.innerHeight - 90);
     const cols = getOptimalColumns(availW);
-    const fontCfg = getFontSettings(availW);
-    const columns = splitIntoColumns(ranked, cols);
+    const cfg = getFontAndRowsSettings(ranked.length, availW, availH, cols);
+    const columns = fillColumnsSequentially(ranked, cfg.maxRowsPerCol, cols);
 
     const mobile = isMobileView();
     const lblTeli = mobile ? 'T' : 'Teli';
@@ -618,10 +629,10 @@ function renderCurrentCategory() {
 
     const wrapper = document.getElementById('columnsWrapper');
     wrapper.style.setProperty('--cols', cols);
-    wrapper.style.setProperty('--row-fs', `${fontCfg.fs}px`);
-    wrapper.style.setProperty('--row-py', `${fontCfg.py}px`);
-    wrapper.style.setProperty('--header-fs', `${fontCfg.hfs}px`);
-    wrapper.style.setProperty('--header-py', `${fontCfg.hpy}px`);
+    wrapper.style.setProperty('--row-fs', `${cfg.fs}px`);
+    wrapper.style.setProperty('--row-py', `${cfg.py}px`);
+    wrapper.style.setProperty('--header-fs', `${cfg.hfs}px`);
+    wrapper.style.setProperty('--header-py', `${cfg.hpy}px`);
     wrapper.innerHTML = '';
 
     for (let c = 0; c < cols; c++) {
@@ -707,7 +718,7 @@ function renderCurrentCategory() {
         wrapper.appendChild(panel);
     }
 
-    requestAnimationFrame(() => fitNameCells(fontCfg.fs));
+    requestAnimationFrame(() => fitNameCells(cfg.fs));
 }
 
 window.addEventListener('resize', renderCurrentCategory);
