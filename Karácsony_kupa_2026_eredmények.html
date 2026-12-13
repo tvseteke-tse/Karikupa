@@ -8,25 +8,25 @@
     * { box-sizing: border-box; }
     html, body {
         width: 100%;
-        height: 100%;
         min-height: 100vh;
         margin: 0;
         padding: 0;
         background-color: #00122e;
         color: #ffff00;
         font-family: 'Segoe UI', Arial, sans-serif;
-        overflow: hidden;
-        user-select: none;
+        overflow-x: hidden;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
     }
 
     .board-container {
         width: 100%;
-        height: 100%;
+        min-height: 100vh;
         display: flex;
         flex-direction: column;
         background: #001c47;
         border: clamp(2px, 0.25vw, 4px) solid #0044aa;
-        padding: clamp(6px, 1.1vh, 14px) clamp(8px, 1.2vw, 18px);
+        padding: clamp(8px, 1.1vh, 14px) clamp(8px, 1.2vw, 18px);
         box-shadow: inset 0 0 25px rgba(0, 50, 150, 0.6);
     }
 
@@ -34,23 +34,22 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: clamp(6px, 1vw, 14px);
-        margin-bottom: clamp(6px, 1vh, 12px);
+        gap: 8px;
+        margin-bottom: clamp(8px, 1vh, 12px);
         flex-shrink: 0;
-        min-width: 0;
+        flex-wrap: wrap;
     }
 
     .header-left {
         display: flex;
         align-items: center;
-        gap: clamp(5px, 0.7vw, 10px);
-        flex-shrink: 0;
-        min-width: 0;
+        gap: 6px;
+        flex-wrap: wrap;
     }
 
     .status-dot {
-        width: clamp(8px, 0.8vw, 12px);
-        height: clamp(8px, 0.8vw, 12px);
+        width: 10px;
+        height: 10px;
         border-radius: 50%;
         background-color: #ff3333;
         box-shadow: 0 0 8px #ff3333;
@@ -67,13 +66,14 @@
         background: #002b66;
         color: #ffffff;
         border: 1px solid #0044aa;
-        padding: clamp(3px, 0.45vh, 6px) clamp(6px, 0.7vw, 11px);
+        padding: 5px 9px;
         border-radius: 5px;
         cursor: pointer;
-        font-size: clamp(0.7rem, 0.9vw, 0.95rem);
+        font-size: clamp(0.75rem, 0.9vw, 0.95rem);
         font-weight: bold;
         transition: all 0.15s ease;
         white-space: nowrap;
+        touch-action: manipulation;
     }
     .fullscreen-btn:hover,
     .cat-switch-btn:hover {
@@ -86,9 +86,9 @@
         background: #0044aa;
         color: #ffff00;
         border: 1px solid #ffff00;
-        padding: clamp(2px, 0.35vh, 5px) clamp(5px, 0.6vw, 9px);
+        padding: 4px 8px;
         border-radius: 4px;
-        font-size: clamp(0.65rem, 0.82vw, 0.88rem);
+        font-size: clamp(0.7rem, 0.82vw, 0.88rem);
         font-weight: bold;
         letter-spacing: 0.8px;
         text-transform: uppercase;
@@ -98,23 +98,20 @@
     h1 {
         text-align: center;
         margin: 0;
-        font-size: clamp(1rem, 2.05vw, 2.25rem);
+        font-size: clamp(1.05rem, 2vw, 2.2rem);
         color: #ffff00;
         letter-spacing: clamp(0.5px, 0.15vw, 2.5px);
         text-transform: uppercase;
         text-shadow: 0 0 10px rgba(255, 255, 0, 0.4);
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        padding: 0 clamp(4px, 0.8vw, 12px);
+        padding: 2px 8px;
         flex: 1 1 auto;
         min-width: 0;
+        line-height: 1.2;
     }
 
     .header-right {
-        flex-shrink: 0;
         text-align: right;
-        font-size: clamp(0.95rem, 1.55vw, 1.65rem);
+        font-size: clamp(1rem, 1.55vw, 1.65rem);
         font-weight: bold;
         color: #ffff00;
         font-family: 'Courier New', Courier, monospace;
@@ -125,24 +122,22 @@
     .content-area {
         flex: 1 1 auto;
         min-height: 0;
-        min-width: 0;
-        overflow: hidden;
+        width: 100%;
         display: flex;
     }
 
     .columns-wrapper {
         display: grid;
-        grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr));
+        grid-template-columns: repeat(var(--cols, 1), minmax(0, 1fr));
         width: 100%;
-        height: 100%;
-        gap: clamp(6px, 1vw, 16px);
+        gap: clamp(8px, 1vw, 16px);
+        align-items: start;
     }
 
     .column-panel {
-        overflow: hidden;
         border-left: 1px solid rgba(0, 68, 170, 0.5);
         border-right: 1px solid rgba(0, 68, 170, 0.5);
-        padding: 0 clamp(2px, 0.35vw, 6px);
+        padding: 0 4px;
         min-width: 0;
     }
 
@@ -156,8 +151,8 @@
     th {
         color: #ffff00;
         border-bottom: 2px solid #0044aa;
-        padding: var(--header-py, 6px) clamp(2px, 0.25vw, 4px);
-        font-size: var(--header-fs, 0.95rem);
+        padding: var(--header-py, 7px) 3px;
+        font-size: var(--header-fs, 0.92rem);
         text-align: center;
         white-space: nowrap;
         overflow: hidden;
@@ -165,17 +160,17 @@
     }
 
     td {
-        padding: var(--row-py, 6px) clamp(2px, 0.25vw, 4px);
+        padding: var(--row-py, 7px) 3px;
         text-align: center;
         border-bottom: 1px solid #002b66;
-        font-size: var(--row-fs, 1.1rem);
+        font-size: var(--row-fs, 1.05rem);
         font-weight: bold;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
     }
 
-    /* Csapat oszlopszélességek */
+    /* Asztali oszlopszélességek */
     .t-col-rank  { width: 8%; }
     .t-col-team  { width: 47%; }
     .t-col-total { width: 15%; }
@@ -183,7 +178,6 @@
     .t-col-tarol { width: 10%; }
     .t-col-ures  { width: 10%; }
 
-    /* Egyéni oszlopszélességek */
     .i-col-rank  { width: 6%; }
     .i-col-name  { width: 28%; }
     .i-col-team  { width: 26%; }
@@ -197,29 +191,69 @@
         text-align: left;
         font-family: sans-serif;
         color: #ffff00;
-        font-size: var(--name-fs, var(--row-fs, 1.1rem));
+        font-size: var(--name-fs, var(--row-fs, 1.05rem));
     }
     .team-col { text-align: left; font-family: sans-serif; color: #00ff66; }
-    .indiv-team-col { text-align: left; font-family: sans-serif; color: #00ff66; font-size: calc(var(--row-fs, 1.1rem) * 0.9); }
+    .indiv-team-col {
+        text-align: left;
+        font-family: sans-serif;
+        color: #00ff66;
+        font-size: calc(var(--row-fs, 1.05rem) * 0.9);
+    }
     .stat-col { color: #8b949e; }
-    .total-col { font-weight: bold; font-size: calc(var(--row-fs, 1.1rem) * 1.12); }
+    .total-col { font-weight: bold; font-size: calc(var(--row-fs, 1.05rem) * 1.1); }
 
     .color-green  { color: #00ff66 !important; text-shadow: 0 0 5px rgba(0, 255, 102, 0.4); }
     .color-yellow { color: #ffff00 !important; text-shadow: 0 0 5px rgba(255, 255, 0, 0.4); }
     .color-red    { color: #ff3333 !important; text-shadow: 0 0 5px rgba(255, 51, 51, 0.4); }
 
     tr.top3 { background-color: rgba(0, 68, 170, 0.4); }
-    tr.top3 .rank-col { color: #ffff00; font-size: calc(var(--row-fs, 1.1rem) * 1.08); }
+    tr.top3 .rank-col { color: #ffff00; font-size: calc(var(--row-fs, 1.05rem) * 1.06); }
 
-    @media (max-width: 700px) {
+    /* Mobil egyoszlopos nézet */
+    @media (max-width: 768px) {
+        .board-container {
+            padding: 8px 6px;
+        }
         header {
-            flex-wrap: wrap;
+            gap: 6px;
         }
         h1 {
             order: 3;
             flex-basis: 100%;
-            margin-top: 4px;
+            font-size: 1rem;
+            letter-spacing: 0.5px;
+            margin-top: 2px;
         }
+        .header-right {
+            font-size: 1rem;
+            margin-left: auto;
+        }
+        .column-panel {
+            border-left: none;
+            border-right: none;
+            padding: 0;
+        }
+        th, td {
+            padding: 8px 2px;
+        }
+
+        /* Egyéni mobil oszloparányok: # | Név | Csapat | Össz | T | Ta | Ü */
+        .i-col-rank  { width: 7%; }
+        .i-col-name  { width: 31%; }
+        .i-col-team  { width: 23%; }
+        .i-col-total { width: 12%; }
+        .i-col-teli  { width: 9%; }
+        .i-col-tarol { width: 9%; }
+        .i-col-ures  { width: 9%; }
+
+        /* Csapat mobil oszloparányok */
+        .t-col-rank  { width: 8%; }
+        .t-col-team  { width: 44%; }
+        .t-col-total { width: 15%; }
+        .t-col-teli  { width: 11%; }
+        .t-col-tarol { width: 11%; }
+        .t-col-ures  { width: 11%; }
     }
 </style>
 
@@ -464,64 +498,47 @@ function getIndivUresColorClass(val) {
     return 'color-red';
 }
 
-function getOptimalColumns(availW, availH, totalCount) {
-    if (availW < 780) return 1;
-    if (availW < 1280 || (totalCount <= 12 && availH > 700)) return 2;
+function isMobileView() {
+    return window.innerWidth <= 768;
+}
+
+function getOptimalColumns(availW) {
+    if (isMobileView() || availW < 769) return 1;
+    if (availW < 1320) return 2;
     return 3;
 }
 
-function fillColumnsSequentially(ranked, maxRowsPerCol, cols) {
-    const buckets = Array.from({ length: cols }, () => []);
-    let colIdx = 0;
-
-    for (const item of ranked) {
-        while (colIdx < cols - 1 && buckets[colIdx].length >= maxRowsPerCol) {
-            colIdx++;
-        }
-        buckets[colIdx].push(item);
+function splitIntoColumns(ranked, cols) {
+    if (cols <= 1) return [ranked];
+    const perCol = Math.ceil(ranked.length / cols);
+    const buckets = [];
+    for (let c = 0; c < cols; c++) {
+        buckets.push(ranked.slice(c * perCol, (c + 1) * perCol));
     }
     return buckets;
 }
 
-function calculateBestFont(totalCount, availH, availW, cols) {
-    const maxFs = Math.min(28, Math.max(12, Math.round((availH / 22) * 10) / 10));
-    const minFs = availW < 640 ? 7.5 : 8;
-
-    let best = { fs: Math.min(16, maxFs), py: 4, hfs: 13, hpy: 4, maxRowsPerCol: Math.max(1, Math.ceil(totalCount / cols)) };
-    let found = false;
-
-    for (let fs = maxFs; fs >= minFs; fs -= 0.5) {
-        const py = Math.max(1, Math.round(fs * 0.32 * 10) / 10);
-        const hfs = Math.max(8, Math.round(fs * 0.88 * 10) / 10);
-        const hpy = Math.max(2, py);
-        const rowH = fs * 1.25 + py * 2 + 1;
-        const headH = hfs * 1.25 + hpy * 2 + 2;
-
-        const maxRowsPerCol = Math.max(1, Math.floor((availH - headH) / rowH));
-        if (maxRowsPerCol * cols >= totalCount) {
-            best = { fs, py, hfs, hpy, maxRowsPerCol };
-            found = true;
-            break;
-        }
+function getFontSettings(availW) {
+    if (isMobileView()) {
+        return {
+            fs: availW < 400 ? 12.5 : 14,
+            py: 8,
+            hfs: availW < 400 ? 10.5 : 11.5,
+            hpy: 7
+        };
     }
-
-    if (!found) {
-        const fs = minFs;
-        const py = 1;
-        const hfs = Math.max(8, minFs);
-        const hpy = 2;
-        const rowH = fs * 1.25 + py * 2 + 1;
-        const headH = hfs * 1.25 + hpy * 2 + 2;
-        const maxRowsPerCol = Math.max(1, Math.floor((availH - headH) / rowH));
-        best = { fs, py, hfs, hpy, maxRowsPerCol };
-    }
-
-    return best;
+    const fs = Math.min(20, Math.max(13, Math.round((availW / 95) * 10) / 10));
+    return {
+        fs,
+        py: Math.max(4, Math.round(fs * 0.35 * 10) / 10),
+        hfs: Math.max(10.5, Math.round(fs * 0.86 * 10) / 10),
+        hpy: Math.max(4, Math.round(fs * 0.32 * 10) / 10)
+    };
 }
 
 function fitNameCells(baseFs) {
     const cells = document.querySelectorAll('.name-col');
-    const minFs = Math.max(7.5, baseFs * 0.6);
+    const minFs = isMobileView() ? 10 : Math.max(9, baseFs * 0.65);
 
     cells.forEach(cell => {
         cell.style.removeProperty('--name-fs');
@@ -589,18 +606,22 @@ function renderCurrentCategory() {
     });
 
     const contentArea = document.getElementById('contentArea');
-    const availH = Math.max(100, contentArea.clientHeight);
-    const availW = Math.max(240, contentArea.clientWidth);
-    const cols = getOptimalColumns(availW, availH, ranked.length);
-    const best = calculateBestFont(ranked.length, availH, availW, cols);
-    const columns = fillColumnsSequentially(ranked, best.maxRowsPerCol, cols);
+    const availW = Math.max(280, contentArea.clientWidth);
+    const cols = getOptimalColumns(availW);
+    const fontCfg = getFontSettings(availW);
+    const columns = splitIntoColumns(ranked, cols);
+
+    const mobile = isMobileView();
+    const lblTeli = mobile ? 'T' : 'Teli';
+    const lblTarol = mobile ? 'Ta' : 'Tarol';
+    const lblUres = mobile ? 'Ü' : 'Üres';
 
     const wrapper = document.getElementById('columnsWrapper');
     wrapper.style.setProperty('--cols', cols);
-    wrapper.style.setProperty('--row-fs', `${best.fs}px`);
-    wrapper.style.setProperty('--row-py', `${best.py}px`);
-    wrapper.style.setProperty('--header-fs', `${best.hfs}px`);
-    wrapper.style.setProperty('--header-py', `${best.hpy}px`);
+    wrapper.style.setProperty('--row-fs', `${fontCfg.fs}px`);
+    wrapper.style.setProperty('--row-py', `${fontCfg.py}px`);
+    wrapper.style.setProperty('--header-fs', `${fontCfg.hfs}px`);
+    wrapper.style.setProperty('--header-py', `${fontCfg.hpy}px`);
     wrapper.innerHTML = '';
 
     for (let c = 0; c < cols; c++) {
@@ -635,9 +656,9 @@ function renderCurrentCategory() {
                             <th class="rank-col">#</th>
                             <th class="team-col">Csapat</th>
                             <th class="total-col">Össz.</th>
-                            <th>Teli</th>
-                            <th>Tarol</th>
-                            <th>Üres</th>
+                            <th>${lblTeli}</th>
+                            <th>${lblTarol}</th>
+                            <th>${lblUres}</th>
                         </tr>
                     </thead>
                     <tbody>${rowsHTML}</tbody>
@@ -673,9 +694,9 @@ function renderCurrentCategory() {
                             <th class="name-col">Név</th>
                             <th class="indiv-team-col">Csapat</th>
                             <th class="total-col">Össz.</th>
-                            <th>Teli</th>
-                            <th>Tarol</th>
-                            <th>Üres</th>
+                            <th>${lblTeli}</th>
+                            <th>${lblTarol}</th>
+                            <th>${lblUres}</th>
                         </tr>
                     </thead>
                     <tbody>${rowsHTML}</tbody>
@@ -686,13 +707,9 @@ function renderCurrentCategory() {
         wrapper.appendChild(panel);
     }
 
-    requestAnimationFrame(() => fitNameCells(best.fs));
+    requestAnimationFrame(() => fitNameCells(fontCfg.fs));
 }
 
-if (typeof ResizeObserver !== 'undefined') {
-    const ro = new ResizeObserver(() => renderCurrentCategory());
-    ro.observe(document.getElementById('contentArea'));
-}
 window.addEventListener('resize', renderCurrentCategory);
 </script>
 </body>
