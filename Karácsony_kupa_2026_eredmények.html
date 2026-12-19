@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Karácsony kupa 2026. - Eredmények</title>
+<title>Karácsony kupa 2026. - Összesített Élő Ranglista</title>
 <style>
     * { box-sizing: border-box; }
     html, body {
@@ -212,8 +212,42 @@
     .color-yellow { color: #ffff00 !important; text-shadow: 0 0 5px rgba(255, 255, 0, 0.4); }
     .color-red    { color: #ff3333 !important; text-shadow: 0 0 5px rgba(255, 51, 51, 0.4); }
 
-    tr.top3 { background-color: rgba(0, 68, 170, 0.4); }
-    tr.top3 .rank-col { color: #ffff00; font-size: calc(var(--row-fs, 1.05rem) * 1.06); }
+    /* Érmés kiemelések (arany, ezüst, bronz) */
+    tr.medal-1 {
+        background: linear-gradient(90deg, rgba(255, 215, 0, 0.34) 0%, rgba(255, 215, 0, 0.11) 65%, rgba(0, 68, 170, 0.22) 100%);
+    }
+    tr.medal-1 td:first-child {
+        border-left: 4px solid #ffd700;
+    }
+    tr.medal-1 .rank-col {
+        color: #ffd700;
+        font-size: calc(var(--row-fs, 1.05rem) * 1.08);
+        text-shadow: 0 0 8px rgba(255, 215, 0, 0.65);
+    }
+
+    tr.medal-2 {
+        background: linear-gradient(90deg, rgba(216, 226, 236, 0.30) 0%, rgba(216, 226, 236, 0.09) 65%, rgba(0, 68, 170, 0.22) 100%);
+    }
+    tr.medal-2 td:first-child {
+        border-left: 4px solid #d8e2ec;
+    }
+    tr.medal-2 .rank-col {
+        color: #e6eef7;
+        font-size: calc(var(--row-fs, 1.05rem) * 1.06);
+        text-shadow: 0 0 8px rgba(216, 226, 236, 0.55);
+    }
+
+    tr.medal-3 {
+        background: linear-gradient(90deg, rgba(205, 127, 50, 0.32) 0%, rgba(205, 127, 50, 0.10) 65%, rgba(0, 68, 170, 0.22) 100%);
+    }
+    tr.medal-3 td:first-child {
+        border-left: 4px solid #cd7f32;
+    }
+    tr.medal-3 .rank-col {
+        color: #e09a58;
+        font-size: calc(var(--row-fs, 1.05rem) * 1.06);
+        text-shadow: 0 0 8px rgba(205, 127, 50, 0.55);
+    }
 
     /* Mobil egyoszlopos nézet */
     @media (max-width: 768px) {
@@ -503,6 +537,14 @@ function getIndivUresColorClass(val) {
     return 'color-red';
 }
 
+function getMedalClass(rank, totalNum) {
+    if ((Number(totalNum) || 0) <= 0) return '';
+    if (rank === 1) return 'medal-1';
+    if (rank === 2) return 'medal-2';
+    if (rank === 3) return 'medal-3';
+    return '';
+}
+
 function isMobileView() {
     return window.innerWidth <= 768;
 }
@@ -653,7 +695,7 @@ function renderCurrentCategory() {
 
         if (isTeam) {
             const rowsHTML = slice.map(team => `
-                <tr class="${team.rank <= 3 && team.totalNum > 0 ? 'top3' : ''}">
+                <tr class="${getMedalClass(team.rank, team.totalNum)}">
                     <td class="rank-col">${team.rank}.</td>
                     <td class="team-col">${team.name || '-'}</td>
                     <td class="total-col ${getTeamTotalColorClass(team.totalNum)}">${team.totalNum}</td>
@@ -688,7 +730,7 @@ function renderCurrentCategory() {
             `;
         } else {
             const rowsHTML = slice.map(player => `
-                <tr class="${player.rank <= 3 && player.totalNum > 0 ? 'top3' : ''}">
+                <tr class="${getMedalClass(player.rank, player.totalNum)}">
                     <td class="rank-col">${player.rank}.</td>
                     <td class="name-col">${player.name || '-'}</td>
                     <td class="indiv-team-col">${player.team || '-'}</td>
