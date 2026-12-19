@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Karácsony kupa 2026. - Összesített Élő Ranglista</title>
+<title>Karácsony kupa 2026. - Eredmények</title>
 <style>
     * { box-sizing: border-box; }
     html, body {
@@ -171,16 +171,16 @@
     }
 
     /* Asztali oszlopszélességek */
-    .t-col-rank  { width: 8%; }
-    .t-col-team  { width: 47%; }
+    .t-col-rank  { width: 9%; }
+    .t-col-team  { width: 46%; }
     .t-col-total { width: 15%; }
     .t-col-teli  { width: 10%; }
     .t-col-tarol { width: 10%; }
     .t-col-ures  { width: 10%; }
 
-    .i-col-rank  { width: 6%; }
-    .i-col-name  { width: 28%; }
-    .i-col-team  { width: 26%; }
+    .i-col-rank  { width: 7.5%; }
+    .i-col-name  { width: 27%; }
+    .i-col-team  { width: 25.5%; }
     .i-col-total { width: 12%; }
     .i-col-teli  { width: 9.5%; }
     .i-col-tarol { width: 9.5%; }
@@ -193,12 +193,17 @@
         color: #ffff00;
         font-size: var(--name-fs, var(--row-fs, 1.05rem));
     }
-    .team-col { text-align: left; font-family: sans-serif; color: #00ff66; }
+    .team-col {
+        text-align: left;
+        font-family: sans-serif;
+        color: #00ff66;
+        font-size: var(--team-fs, var(--row-fs, 1.05rem));
+    }
     .indiv-team-col {
         text-align: left;
         font-family: sans-serif;
         color: #00ff66;
-        font-size: calc(var(--row-fs, 1.05rem) * 0.9);
+        font-size: var(--team-fs, calc(var(--row-fs, 1.05rem) * 0.9));
     }
     .stat-col { color: #8b949e; }
     .total-col { font-weight: bold; font-size: calc(var(--row-fs, 1.05rem) * 1.1); }
@@ -238,18 +243,18 @@
             padding: 8px 2px;
         }
 
-        /* Egyéni mobil oszloparányok: # | Név | Csapat | Össz | T | Ta | Ü */
-        .i-col-rank  { width: 7%; }
-        .i-col-name  { width: 31%; }
-        .i-col-team  { width: 23%; }
+        /* Egyéni mobil oszloparányok */
+        .i-col-rank  { width: 9%; }
+        .i-col-name  { width: 30%; }
+        .i-col-team  { width: 22%; }
         .i-col-total { width: 12%; }
         .i-col-teli  { width: 9%; }
         .i-col-tarol { width: 9%; }
         .i-col-ures  { width: 9%; }
 
         /* Csapat mobil oszloparányok */
-        .t-col-rank  { width: 8%; }
-        .t-col-team  { width: 44%; }
+        .t-col-rank  { width: 10%; }
+        .t-col-team  { width: 42%; }
         .t-col-total { width: 15%; }
         .t-col-teli  { width: 11%; }
         .t-col-tarol { width: 11%; }
@@ -546,12 +551,12 @@ function getFontAndRowsSettings(totalCount, availW, availH, cols) {
     return { fs, py, hfs, hpy, maxRowsPerCol };
 }
 
-function fitNameCells(baseFs) {
-    const cells = document.querySelectorAll('.name-col');
-    const minFs = isMobileView() ? 10 : Math.max(9, baseFs * 0.65);
+function fitCells(selector, baseFs, cssVarName, minRatio = 0.62) {
+    const cells = document.querySelectorAll(selector);
+    const minFs = isMobileView() ? 9.5 : Math.max(8.5, baseFs * minRatio);
 
     cells.forEach(cell => {
-        cell.style.removeProperty('--name-fs');
+        cell.style.removeProperty(cssVarName);
         cell.style.fontSize = `${baseFs}px`;
 
         if (cell.clientWidth <= 0) return;
@@ -561,8 +566,14 @@ function fitNameCells(baseFs) {
             currentFs = Math.max(minFs, +(currentFs - 0.5).toFixed(1));
             cell.style.fontSize = `${currentFs}px`;
         }
-        cell.style.setProperty('--name-fs', `${currentFs}px`);
+        cell.style.setProperty(cssVarName, `${currentFs}px`);
     });
+}
+
+function fitTextCells(baseFs) {
+    fitCells('.name-col', baseFs, '--name-fs', 0.62);
+    fitCells('.team-col', baseFs, '--team-fs', 0.62);
+    fitCells('.indiv-team-col', +(baseFs * 0.9).toFixed(1), '--team-fs', 0.65);
 }
 
 function renderCurrentCategory() {
@@ -718,7 +729,7 @@ function renderCurrentCategory() {
         wrapper.appendChild(panel);
     }
 
-    requestAnimationFrame(() => fitNameCells(cfg.fs));
+    requestAnimationFrame(() => fitTextCells(cfg.fs));
 }
 
 window.addEventListener('resize', renderCurrentCategory);
