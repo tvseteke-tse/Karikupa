@@ -143,6 +143,14 @@
         box-shadow: inset 0 0 18px rgba(0, 68, 170, 0.35);
     }
 
+    .empty-board-box {
+        grid-column: 1 / -1;
+        align-self: center;
+        justify-self: center;
+        padding: 36px 48px;
+        text-align: center;
+    }
+
     .box-header {
         display: flex;
         align-items: center;
@@ -268,13 +276,38 @@
     .color-yellow { color: #ffff00 !important; text-shadow: 0 0 5px rgba(255, 255, 0, 0.35); }
     .color-red    { color: #ff3333 !important; text-shadow: 0 0 5px rgba(255, 51, 51, 0.35); }
 
-    tr.top3 { background-color: rgba(0, 68, 170, 0.38); }
-    tr.top3 .rank-col { color: #ffff00; }
+    /* Érmés kiemelések (arany, ezüst, bronz) */
+    tr.medal-1 {
+        background: linear-gradient(90deg, rgba(255, 215, 0, 0.34) 0%, rgba(255, 215, 0, 0.11) 65%, rgba(0, 68, 170, 0.22) 100%);
+    }
+    tr.medal-1 td:first-child {
+        border-left: 4px solid #ffd700;
+    }
+    tr.medal-1 .rank-col {
+        color: #ffd700;
+        text-shadow: 0 0 8px rgba(255, 215, 0, 0.65);
+    }
 
-    .empty-row td {
-        color: #4f678d;
-        font-style: italic;
-        font-family: sans-serif;
+    tr.medal-2 {
+        background: linear-gradient(90deg, rgba(216, 226, 236, 0.30) 0%, rgba(216, 226, 236, 0.09) 65%, rgba(0, 68, 170, 0.22) 100%);
+    }
+    tr.medal-2 td:first-child {
+        border-left: 4px solid #d8e2ec;
+    }
+    tr.medal-2 .rank-col {
+        color: #e6eef7;
+        text-shadow: 0 0 8px rgba(216, 226, 236, 0.55);
+    }
+
+    tr.medal-3 {
+        background: linear-gradient(90deg, rgba(205, 127, 50, 0.32) 0%, rgba(205, 127, 50, 0.10) 65%, rgba(0, 68, 170, 0.22) 100%);
+    }
+    tr.medal-3 td:first-child {
+        border-left: 4px solid #cd7f32;
+    }
+    tr.medal-3 .rank-col {
+        color: #e09a58;
+        text-shadow: 0 0 8px rgba(205, 127, 50, 0.55);
     }
 </style>
 
@@ -289,7 +322,7 @@
             <div class="header-left">
                 <span class="status-dot" id="statusDot"></span>
                 <button class="fullscreen-btn" onclick="toggleFullScreen()">Teljes képernyő</button>
-                <span class="meta-pill" id="catCountPill">0 kategória · Top 10</span>
+                <span class="meta-pill" id="catCountPill">0 aktív kategória · Top 10</span>
             </div>
             <h1>KARÁCSONY KUPA 2026. – ÖSSZES KATEGÓRIA (TOP 10)</h1>
             <div class="header-right" id="clockDisplay">00:00</div>
@@ -428,6 +461,23 @@ function getIndivUresColorClass(val) {
     return 'color-red';
 }
 
+function getMedalClass(rank, totalNum) {
+    if ((Number(totalNum) || 0) <= 0) return '';
+    if (rank === 1) return 'medal-1';
+    if (rank === 2) return 'medal-2';
+    if (rank === 3) return 'medal-3';
+    return '';
+}
+
+function hasAnyResult(items) {
+    return items.some(item =>
+        (Number(item.totalNum) || 0) > 0 ||
+        (Number(item.teliNum) || 0) > 0 ||
+        (Number(item.tarolNum) || 0) > 0 ||
+        (Number(item.uresNum) || 0) > 0
+    );
+}
+
 function rankTop10(rawItems, isTeam) {
     const normalized = (rawItems || []).filter(Boolean).map(item => {
         if (isTeam) return { ...item, ...computeTeamStats(item) };
@@ -448,7 +498,7 @@ function rankTop10(rawItems, isTeam) {
     });
 
     let currentRank = 1;
-    return sorted.slice(0, 10).map((item, index) => {
+    const rankedTop10 = sorted.slice(0, 10).map((item, index) => {
         if (index > 0) {
             const prev = sorted[index - 1];
             if (item.totalNum !== prev.totalNum || item.tarolNum !== prev.tarolNum || item.uresNum !== prev.uresNum) {
@@ -457,6 +507,11 @@ function rankTop10(rawItems, isTeam) {
         }
         return { ...item, rank: currentRank };
     });
+
+    return {
+        hasResults: hasAnyResult(normalized),
+        rows: rankedTop10
+    };
 }
 
 function getGridColumns(count) {
@@ -487,33 +542,39 @@ function fitCells(selector, baseFs, cssVarName, minRatio = 0.62) {
 }
 
 function renderAllCategories() {
-    const all = [];
+    const activeCats = [];
 
     for (const c of teamCategories) {
         const rawCat = teamData[c.id] || {};
         const rawItems = Array.isArray(rawCat.teams) ? rawCat.teams : (rawCat.teams ? Object.values(rawCat.teams) : []);
-        all.push({
-            type: 'team',
-            title: rawCat.title || c.name || c.id,
-            rows: rankTop10(rawItems, true)
-        });
+        const ranked = rankTop10(rawItems, true);
+        if (ranked.hasResults) {
+            activeCats.push({
+                type: 'team',
+                title: rawCat.title || c.name || c.id,
+                rows: ranked.rows
+            });
+        }
     }
 
     for (const c of indivCategories) {
         const rawCat = indivData[c.id] || {};
         const rawItems = Array.isArray(rawCat.players) ? rawCat.players : (rawCat.players ? Object.values(rawCat.players) : []);
-        all.push({
-            type: 'indiv',
-            title: rawCat.title || c.name || c.id,
-            rows: rankTop10(rawItems, false)
-        });
+        const ranked = rankTop10(rawItems, false);
+        if (ranked.hasResults) {
+            activeCats.push({
+                type: 'indiv',
+                title: rawCat.title || c.name || c.id,
+                rows: ranked.rows
+            });
+        }
     }
 
-    document.getElementById('catCountPill').innerText = `${all.length} kategória · Top 10`;
+    document.getElementById('catCountPill').innerText = `${activeCats.length} aktív kategória · Top 10`;
 
     const grid = document.getElementById('categoriesGrid');
-    const cols = getGridColumns(all.length || 1);
-    const rowsCount = Math.max(1, Math.ceil((all.length || 1) / cols));
+    const cols = getGridColumns(activeCats.length || 1);
+    const rowsCount = Math.max(1, Math.ceil((activeCats.length || 1) / cols));
 
     const tdFs = rowsCount === 1 ? 18 : rowsCount === 2 ? 14.5 : 12.5;
     const thFs = Math.max(10, +(tdFs * 0.82).toFixed(1));
@@ -524,22 +585,23 @@ function renderAllCategories() {
     grid.style.setProperty('--th-fs', `${thFs}px`);
     grid.style.setProperty('--box-title-fs', `${titleFs}px`);
 
-    if (all.length === 0) {
-        grid.innerHTML = `<div class="category-box"><div class="box-header"><h2 class="box-title">Nincs megjeleníthető kategória</h2></div></div>`;
+    if (activeCats.length === 0) {
+        grid.innerHTML = `
+            <div class="category-box empty-board-box">
+                <h2 class="box-title">Még egyetlen kategóriában sincs rögzített eredmény</h2>
+            </div>
+        `;
         return;
     }
 
-    grid.innerHTML = all.map(cat => {
+    grid.innerHTML = activeCats.map(cat => {
         const isTeam = cat.type === 'team';
         const badgeClass = isTeam ? 'team' : 'indiv';
         const badgeText = isTeam ? 'CSAPAT' : 'EGYÉNI';
 
-        let rowsHTML = '';
-        if (cat.rows.length === 0) {
-            rowsHTML = `<tr class="empty-row"><td colspan="${isTeam ? 6 : 7}">Még nincs eredmény</td></tr>`;
-        } else if (isTeam) {
-            rowsHTML = cat.rows.map(team => `
-                <tr class="${team.rank <= 3 && team.totalNum > 0 ? 'top3' : ''}">
+        const rowsHTML = isTeam
+            ? cat.rows.map(team => `
+                <tr class="${getMedalClass(team.rank, team.totalNum)}">
                     <td class="rank-col">${team.rank}.</td>
                     <td class="team-col">${team.name || '-'}</td>
                     <td class="total-col ${getTeamTotalColorClass(team.totalNum)}">${team.totalNum}</td>
@@ -547,10 +609,9 @@ function renderAllCategories() {
                     <td class="stat-col">${team.tarolNum}</td>
                     <td class="stat-col ${getTeamUresColorClass(team.uresNum)}">${team.uresNum}</td>
                 </tr>
-            `).join('');
-        } else {
-            rowsHTML = cat.rows.map(player => `
-                <tr class="${player.rank <= 3 && player.totalNum > 0 ? 'top3' : ''}">
+            `).join('')
+            : cat.rows.map(player => `
+                <tr class="${getMedalClass(player.rank, player.totalNum)}">
                     <td class="rank-col">${player.rank}.</td>
                     <td class="name-col">${player.name || '-'}</td>
                     <td class="indiv-team-col">${player.team || '-'}</td>
@@ -560,7 +621,6 @@ function renderAllCategories() {
                     <td class="stat-col ${getIndivUresColorClass(player.uresNum)}">${player.uresNum}</td>
                 </tr>
             `).join('');
-        }
 
         const colgroup = isTeam
             ? `<colgroup><col class="t-col-rank"><col class="t-col-team"><col class="t-col-total"><col class="t-col-teli"><col class="t-col-tarol"><col class="t-col-ures"></colgroup>`
