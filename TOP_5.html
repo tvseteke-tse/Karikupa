@@ -473,6 +473,31 @@ function detectGenderFromTitle(title) {
     return 'unknown';
 }
 
+function compareEntries(a, b) {
+    if (b.totalNum !== a.totalNum) return b.totalNum - a.totalNum;
+    if (b.tarolNum !== a.tarolNum) return b.tarolNum - a.tarolNum;
+    if (a.uresNum !== b.uresNum) return a.uresNum - b.uresNum;
+    return String(a.name || '').localeCompare(String(b.name || ''), 'hu');
+}
+
+function deduplicateBestEntries(items) {
+    const bestByName = new Map();
+
+    for (const item of items) {
+        const cleanKey = String(item.name || '').trim().toLowerCase();
+        if (!cleanKey) {
+            bestByName.set(Symbol('empty'), item);
+            continue;
+        }
+        const existing = bestByName.get(cleanKey);
+        if (!existing || compareEntries(item, existing) < 0) {
+            bestByName.set(cleanKey, item);
+        }
+    }
+
+    return Array.from(bestByName.values());
+}
+
 function rankTop5(rawItems, isTeam) {
     const normalized = (rawItems || []).filter(Boolean).map(item => {
         if (isTeam) return { ...item, ...computeTeamStats(item) };
@@ -485,12 +510,8 @@ function rankTop5(rawItems, isTeam) {
         };
     });
 
-    const sorted = normalized.sort((a, b) => {
-        if (b.totalNum !== a.totalNum) return b.totalNum - a.totalNum;
-        if (b.tarolNum !== a.tarolNum) return b.tarolNum - a.tarolNum;
-        if (a.uresNum !== b.uresNum) return a.uresNum - b.uresNum;
-        return String(a.name || '').localeCompare(String(b.name || ''), 'hu');
-    });
+    const uniqueBest = deduplicateBestEntries(normalized);
+    const sorted = uniqueBest.sort(compareEntries);
 
     let currentRank = 1;
     const rankedTop5 = sorted.slice(0, 5).map((item, index) => {
@@ -504,7 +525,7 @@ function rankTop5(rawItems, isTeam) {
     });
 
     return {
-        hasResults: hasAnyResult(normalized),
+        hasResults: hasAnyResult(uniqueBest),
         rows: rankedTop5
     };
 }
