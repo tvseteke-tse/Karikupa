@@ -698,7 +698,7 @@ function computeSpecialAwards(allIndivPlayers, podiumBlockedNames) {
             name: winner.name || '-',
             team: winner.team || '-',
             scoreText: scoreLabelFn(winner),
-            subText: `${winner.team || '-'} · Össz: ${winner.totalNum}`
+            subText: `${winner.team || '-'} · Össz: ${winner.totalNum} fa`
         };
     };
 
@@ -710,7 +710,7 @@ function computeSpecialAwards(allIndivPlayers, podiumBlockedNames) {
             if (b.totalNum !== a.totalNum) return b.totalNum - a.totalNum;
             return a.uresNum - b.uresNum;
         },
-        (p) => `${p.teliNum} teli`
+        (p) => `${p.teliNum} fa`
     );
 
     const bestTarol = pickWinner(
@@ -721,7 +721,7 @@ function computeSpecialAwards(allIndivPlayers, podiumBlockedNames) {
             if (b.totalNum !== a.totalNum) return b.totalNum - a.totalNum;
             return a.uresNum - b.uresNum;
         },
-        (p) => `${p.tarolNum} tarol`
+        (p) => `${p.tarolNum} fa`
     );
 
     const bestKecskes = pickWinner(
