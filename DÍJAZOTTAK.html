@@ -702,6 +702,14 @@ function computeSpecialAwards(allIndivPlayers, podiumBlockedNames) {
         };
     };
 
+    // 1. prioritás: Legjobb Kécskei
+    const bestKecskes = pickWinner(
+        allIndivPlayers.filter(p => String(p.team || '').toLowerCase().includes('ttse') && p.totalNum > 0),
+        compareEntries,
+        (p) => `${p.totalNum} fa`
+    );
+
+    // 2. prioritás: Legjobb teliző
     const bestTeli = pickWinner(
         allIndivPlayers.filter(p => p.teliNum > 0),
         (a, b) => {
@@ -713,6 +721,7 @@ function computeSpecialAwards(allIndivPlayers, podiumBlockedNames) {
         (p) => `${p.teliNum} fa`
     );
 
+    // 3. prioritás: Legjobb taroló
     const bestTarol = pickWinner(
         allIndivPlayers.filter(p => p.tarolNum > 0),
         (a, b) => {
@@ -722,12 +731,6 @@ function computeSpecialAwards(allIndivPlayers, podiumBlockedNames) {
             return a.uresNum - b.uresNum;
         },
         (p) => `${p.tarolNum} fa`
-    );
-
-    const bestKecskes = pickWinner(
-        allIndivPlayers.filter(p => String(p.team || '').toLowerCase().includes('ttse') && p.totalNum > 0),
-        compareEntries,
-        (p) => `${p.totalNum} fa`
     );
 
     return [
