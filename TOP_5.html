@@ -2,7 +2,7 @@
 <html lang="hu">
 <head>
 <meta charset="UTF-8">
-<title>Karácsony kupa 2026. - Összes Kategória Top 5</title>
+<title>Karácsony kupa 2026. - Díjazottak</title>
 <style>
     * { box-sizing: border-box; }
     html, body {
@@ -261,7 +261,7 @@
 
     .box-title {
         margin: 0;
-        font-size: var(--box-title-fs, 1.15rem);
+        font-size: var(--box-title-fs, 1.2rem);
         font-weight: 800;
         color: #ffff00;
         text-transform: uppercase;
@@ -318,18 +318,18 @@
     th {
         color: #9ec5ff;
         border-bottom: 1px solid #0044aa;
-        padding: 3px 4px;
-        font-size: var(--th-fs, 0.88rem);
+        padding: 4px 4px;
+        font-size: var(--th-fs, 0.92rem);
         text-align: center;
         white-space: nowrap;
         overflow: hidden;
     }
 
     td {
-        padding: 3px 4px;
+        padding: 4px 4px;
         text-align: center;
         border-bottom: 1px solid rgba(0, 68, 170, 0.35);
-        font-size: var(--td-fs, 1.15rem);
+        font-size: var(--td-fs, 1.35rem);
         font-weight: bold;
         white-space: nowrap;
         overflow: hidden;
@@ -356,21 +356,21 @@
         text-align: left;
         font-family: sans-serif;
         color: #ffff00;
-        font-size: var(--name-fs, var(--td-fs, 1.15rem));
+        font-size: var(--name-fs, var(--td-fs, 1.35rem));
     }
     .team-col {
         text-align: left;
         font-family: sans-serif;
         color: #00ff66;
-        font-size: var(--team-fs, var(--td-fs, 1.15rem));
+        font-size: var(--team-fs, var(--td-fs, 1.35rem));
     }
     .indiv-team-col {
         text-align: left;
         font-family: sans-serif;
         color: #00ff66;
-        font-size: var(--team-fs, calc(var(--td-fs, 1.15rem) * 0.92));
+        font-size: var(--team-fs, calc(var(--td-fs, 1.35rem) * 0.92));
     }
-    .total-col { font-weight: 900; font-size: calc(var(--td-fs, 1.15rem) * 1.08); }
+    .total-col { font-weight: 900; font-size: calc(var(--td-fs, 1.35rem) * 1.08); }
 
     .color-green  { color: #00ff66 !important; text-shadow: 0 0 6px rgba(0, 255, 102, 0.4); }
     .color-yellow { color: #ffff00 !important; text-shadow: 0 0 6px rgba(255, 255, 0, 0.4); }
@@ -421,10 +421,8 @@
         <header>
             <div class="header-left">
                 <span class="status-dot" id="statusDot"></span>
-                <button class="fullscreen-btn" onclick="toggleFullScreen()">Teljes képernyő</button>
-                <span class="meta-pill" id="catCountPill">0 aktív kategória · Top 5</span>
             </div>
-            <h1>KARÁCSONY KUPA 2026. – ÖSSZES KATEGÓRIA (TOP 5)</h1>
+            <h1>KARÁCSONY KUPA 2026. – DÍJAZOTTAK</h1>
             <div class="header-right" id="clockDisplay">00:00</div>
         </header>
 
@@ -598,7 +596,7 @@ function deduplicateBestEntries(items) {
     return Array.from(bestByName.values());
 }
 
-function rankTop5(rawItems, isTeam) {
+function rankTop3(rawItems, isTeam) {
     const normalized = (rawItems || []).filter(Boolean).map(item => {
         if (isTeam) return { ...item, ...computeTeamStats(item) };
         return {
@@ -614,7 +612,7 @@ function rankTop5(rawItems, isTeam) {
     const sorted = uniqueBest.sort(compareEntries);
 
     let currentRank = 1;
-    const rankedTop5 = sorted.slice(0, 5).map((item, index) => {
+    const rankedTop3 = sorted.slice(0, 3).map((item, index) => {
         if (index > 0) {
             const prev = sorted[index - 1];
             if (item.totalNum !== prev.totalNum || item.tarolNum !== prev.tarolNum || item.uresNum !== prev.uresNum) {
@@ -626,7 +624,7 @@ function rankTop5(rawItems, isTeam) {
 
     return {
         hasResults: hasAnyResult(uniqueBest),
-        rows: rankedTop5
+        rows: rankedTop3
     };
 }
 
@@ -692,7 +690,7 @@ function computeSpecialAwards(allIndivPlayers, podiumBlockedNames) {
 
 function fitCells(selector, baseFs, cssVarName, minRatio = 0.62) {
     const cells = document.querySelectorAll(selector);
-    const minFs = Math.max(9, baseFs * minRatio);
+    const minFs = Math.max(10, baseFs * minRatio);
 
     cells.forEach(cell => {
         cell.style.removeProperty(cssVarName);
@@ -793,8 +791,8 @@ function renderAllCategories() {
     const indivCats = [];
     const bottomCats = [];
 
-    let upGirlsPool = [];
-    let upBoysPool = [];
+    const upGirlsPool = [];
+    const upBoysPool = [];
     const allIndivPlayers = [];
     const podiumBlockedNames = new Set();
 
@@ -802,7 +800,7 @@ function renderAllCategories() {
         const rawCat = teamData[c.id] || {};
         const title = rawCat.title || c.name || c.id;
         const rawItems = Array.isArray(rawCat.teams) ? rawCat.teams : (rawCat.teams ? Object.values(rawCat.teams) : []);
-        const ranked = rankTop5(rawItems, true);
+        const ranked = rankTop3(rawItems, true);
         if (ranked.hasResults) {
             teamCats.push({
                 type: 'team',
@@ -824,7 +822,7 @@ function renderAllCategories() {
         const genderOrder = detectGenderOrder(title);
         const rawItems = Array.isArray(rawCat.players) ? rawCat.players : (rawCat.players ? Object.values(rawCat.players) : []);
 
-        const ranked = rankTop5(rawItems, false);
+        const ranked = rankTop3(rawItems, false);
         if (ranked.hasResults) {
             indivCats.push({
                 type: 'indiv',
@@ -861,7 +859,7 @@ function renderAllCategories() {
     teamCats.sort((a, b) => a.genderOrder - b.genderOrder || a.title.localeCompare(b.title, 'hu'));
     indivCats.sort((a, b) => a.genderOrder - b.genderOrder || a.title.localeCompare(b.title, 'hu'));
 
-    const upGirlsRanked = rankTop5(upGirlsPool, false);
+    const upGirlsRanked = rankTop3(upGirlsPool, false);
     if (upGirlsRanked.hasResults) {
         bottomCats.push({ type: 'up', title: 'Utánpótlás Leány', rows: upGirlsRanked.rows });
         for (const row of upGirlsRanked.rows) {
@@ -871,7 +869,7 @@ function renderAllCategories() {
         }
     }
 
-    const upBoysRanked = rankTop5(upBoysPool, false);
+    const upBoysRanked = rankTop3(upBoysPool, false);
     if (upBoysRanked.hasResults) {
         bottomCats.push({ type: 'up', title: 'Utánpótlás Fiú', rows: upBoysRanked.rows });
         for (const row of upBoysRanked.rows) {
@@ -888,7 +886,7 @@ function renderAllCategories() {
     }
 
     const totalActiveCount = teamCats.length + indivCats.length + bottomCats.length;
-    document.getElementById('catCountPill').innerText = `${totalActiveCount} aktív kategória · Top 5`;
+    document.getElementById('catCountPill').innerText = `${totalActiveCount} aktív kategória · Díjazottak (Top 3)`;
 
     const teamRow = document.getElementById('teamRow');
     const indivRow = document.getElementById('indivRow');
@@ -938,18 +936,18 @@ function renderAllCategories() {
     }
 
     const activeRowsCount = [teamCats.length, indivCats.length, bottomCats.length].filter(n => n > 0).length;
-    const tdFs = activeRowsCount === 1 ? 24 : activeRowsCount === 2 ? 19.5 : 16.5;
-    const thFs = Math.max(11, +(tdFs * 0.74).toFixed(1));
-    const titleFs = activeRowsCount === 1 ? 24 : activeRowsCount === 2 ? 19 : 16;
+    const tdFs = activeRowsCount === 1 ? 30 : activeRowsCount === 2 ? 25 : 22;
+    const thFs = Math.max(12, +(tdFs * 0.65).toFixed(1));
+    const titleFs = activeRowsCount === 1 ? 26 : activeRowsCount === 2 ? 21 : 18;
 
     const boardRows = document.getElementById('boardRows');
     boardRows.style.setProperty('--td-fs', `${tdFs}px`);
     boardRows.style.setProperty('--th-fs', `${thFs}px`);
     boardRows.style.setProperty('--box-title-fs', `${titleFs}px`);
-    boardRows.style.setProperty('--award-label-fs', `${Math.max(11, +(tdFs * 0.68).toFixed(1))}px`);
-    boardRows.style.setProperty('--award-winner-fs', `${Math.max(14, +(tdFs * 1.05).toFixed(1))}px`);
-    boardRows.style.setProperty('--award-score-fs', `${Math.max(13, +(tdFs * 0.98).toFixed(1))}px`);
-    boardRows.style.setProperty('--award-sub-fs', `${Math.max(10.5, +(tdFs * 0.64).toFixed(1))}px`);
+    boardRows.style.setProperty('--award-label-fs', `${Math.max(12, +(tdFs * 0.56).toFixed(1))}px`);
+    boardRows.style.setProperty('--award-winner-fs', `${Math.max(16, +(tdFs * 0.92).toFixed(1))}px`);
+    boardRows.style.setProperty('--award-score-fs', `${Math.max(15, +(tdFs * 0.88).toFixed(1))}px`);
+    boardRows.style.setProperty('--award-sub-fs', `${Math.max(11, +(tdFs * 0.55).toFixed(1))}px`);
 
     requestAnimationFrame(() => {
         fitCells('.name-col', tdFs, '--name-fs', 0.62);
@@ -959,7 +957,7 @@ function renderAllCategories() {
 }
 
 window.addEventListener('resize', () => {
-    const tdFs = parseFloat(getComputedStyle(document.getElementById('boardRows')).getPropertyValue('--td-fs')) || 16.5;
+    const tdFs = parseFloat(getComputedStyle(document.getElementById('boardRows')).getPropertyValue('--td-fs')) || 22;
     fitCells('.name-col', tdFs, '--name-fs', 0.62);
     fitCells('.team-col', tdFs, '--team-fs', 0.62);
     fitCells('.indiv-team-col', +(tdFs * 0.92).toFixed(1), '--team-fs', 0.65);
