@@ -193,6 +193,11 @@
         color: #ffff00;
         border: 1px solid #ffff00;
     }
+    .box-badge.up {
+        background: #14366b;
+        color: #66e0ff;
+        border: 1px solid #66e0ff;
+    }
 
     .box-table-wrap {
         flex: 1 1 auto;
@@ -457,6 +462,17 @@ function hasAnyResult(items) {
     );
 }
 
+function hasUpTag(name) {
+    return /\(\s*up\.?\s*\)/i.test(String(name || ''));
+}
+
+function detectGenderFromTitle(title) {
+    const t = String(title || '').toLowerCase();
+    if (t.includes('női') || t.includes('leány') || t.includes('lány')) return 'girls';
+    if (t.includes('férfi') || t.includes('fiú')) return 'boys';
+    return 'unknown';
+}
+
 function rankTop5(rawItems, isTeam) {
     const normalized = (rawItems || []).filter(Boolean).map(item => {
         if (isTeam) return { ...item, ...computeTeamStats(item) };
@@ -522,6 +538,8 @@ function fitCells(selector, baseFs, cssVarName, minRatio = 0.62) {
 
 function renderAllCategories() {
     const activeCats = [];
+    const upGirlsPool = [];
+    const upBoysPool = [];
 
     for (const c of teamCategories) {
         const rawCat = teamData[c.id] || {};
@@ -538,15 +556,43 @@ function renderAllCategories() {
 
     for (const c of indivCategories) {
         const rawCat = indivData[c.id] || {};
+        const title = rawCat.title || c.name || c.id;
+        const gender = detectGenderFromTitle(title);
         const rawItems = Array.isArray(rawCat.players) ? rawCat.players : (rawCat.players ? Object.values(rawCat.players) : []);
+
         const ranked = rankTop5(rawItems, false);
         if (ranked.hasResults) {
             activeCats.push({
                 type: 'indiv',
-                title: rawCat.title || c.name || c.id,
+                title,
                 rows: ranked.rows
             });
         }
+
+        for (const p of rawItems.filter(Boolean)) {
+            if (hasUpTag(p.name)) {
+                if (gender === 'girls') upGirlsPool.push(p);
+                else if (gender === 'boys') upBoysPool.push(p);
+            }
+        }
+    }
+
+    const upGirlsRanked = rankTop5(upGirlsPool, false);
+    if (upGirlsRanked.hasResults) {
+        activeCats.push({
+            type: 'up',
+            title: 'Utánpótlás Leány',
+            rows: upGirlsRanked.rows
+        });
+    }
+
+    const upBoysRanked = rankTop5(upBoysPool, false);
+    if (upBoysRanked.hasResults) {
+        activeCats.push({
+            type: 'up',
+            title: 'Utánpótlás Fiú',
+            rows: upBoysRanked.rows
+        });
     }
 
     document.getElementById('catCountPill').innerText = `${activeCats.length} aktív kategória · Top 5`;
@@ -575,8 +621,8 @@ function renderAllCategories() {
 
     grid.innerHTML = activeCats.map(cat => {
         const isTeam = cat.type === 'team';
-        const badgeClass = isTeam ? 'team' : 'indiv';
-        const badgeText = isTeam ? 'CSAPAT' : 'EGYÉNI';
+        const badgeClass = isTeam ? 'team' : (cat.type === 'up' ? 'up' : 'indiv');
+        const badgeText = isTeam ? 'CSAPAT' : (cat.type === 'up' ? 'UTÁNPÓTLÁS' : 'EGYÉNI');
 
         const rowsHTML = isTeam
             ? cat.rows.map(team => `
