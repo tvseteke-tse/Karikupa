@@ -196,47 +196,49 @@
         gap: 6px;
     }
 
-    .award-card {
+    .award-row {
         background: rgba(0, 43, 102, 0.55);
         border: 1px solid rgba(255, 215, 0, 0.42);
         border-left: 5px solid #ffd700;
         border-radius: 7px;
-        padding: 5px 10px;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        gap: 2px;
+        padding: 4px 10px;
+        display: grid;
+        grid-template-columns: minmax(78px, 24%) minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 10px;
         min-height: 0;
     }
 
     .award-label {
         font-size: var(--award-label-fs, 0.85rem);
-        font-weight: 800;
+        font-weight: 900;
+        line-height: 1.08;
         text-transform: uppercase;
-        letter-spacing: 0.6px;
+        letter-spacing: 0.4px;
         color: #ffd700;
-        white-space: nowrap;
+        white-space: normal;
         overflow: hidden;
-        text-overflow: ellipsis;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
     }
 
-    .award-main {
+    .award-name-col {
         display: flex;
-        align-items: baseline;
-        justify-content: space-between;
-        gap: 8px;
+        flex-direction: column;
+        justify-content: center;
         min-width: 0;
+        gap: 1px;
     }
 
     .award-winner {
         font-family: sans-serif;
-        font-size: var(--award-winner-fs, 1.2rem);
+        font-size: var(--award-winner-fs, 1.15rem);
         font-weight: 800;
         color: #ffff00;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
-        flex: 1 1 auto;
     }
 
     .award-score {
@@ -245,11 +247,12 @@
         font-weight: 900;
         color: #00ff66;
         white-space: nowrap;
+        text-align: right;
         flex-shrink: 0;
     }
 
     .award-sub {
-        font-size: var(--award-sub-fs, 0.82rem);
+        font-size: var(--award-sub-fs, 0.78rem);
         color: #9ec5ff;
         white-space: nowrap;
         overflow: hidden;
@@ -257,9 +260,13 @@
     }
 
     .award-empty {
+        grid-column: 2 / -1;
         color: #8fa9cc;
         font-style: italic;
         font-size: var(--award-sub-fs, 0.92rem);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
 
     .empty-board-box {
@@ -724,9 +731,9 @@ function computeSpecialAwards(allIndivPlayers, podiumBlockedNames) {
     );
 
     return [
-        { label: 'Legjobb teliző', winner: bestTeli },
-        { label: 'Legjobb taroló', winner: bestTarol },
-        { label: 'Legjobb Kécskei', winner: bestKecskes }
+        { labelLines: ['LEGJOBB', 'TELIZŐ'], winner: bestTeli },
+        { labelLines: ['LEGJOBB', 'TAROLÓ'], winner: bestTarol },
+        { labelLines: ['LEGJOBB', 'KÉCSKEI'], winner: bestKecskes }
     ];
 }
 
@@ -752,23 +759,24 @@ function buildCategoryBoxHTML(cat) {
     const displayTitle = cleanBoxTitle(cat.title);
 
     if (cat.type === 'special') {
-        const cardsHTML = cat.awards.map(award => {
+        const rowsHTML = cat.awards.map(award => {
+            const labelHTML = award.labelLines.map(line => `<span>${line}</span>`).join('');
             if (!award.winner) {
                 return `
-                    <div class="award-card">
-                        <div class="award-label">${award.label}</div>
+                    <div class="award-row">
+                        <div class="award-label">${labelHTML}</div>
                         <div class="award-empty">Még nincs jogosult jelölt</div>
                     </div>
                 `;
             }
             return `
-                <div class="award-card">
-                    <div class="award-label">${award.label}</div>
-                    <div class="award-main">
+                <div class="award-row">
+                    <div class="award-label">${labelHTML}</div>
+                    <div class="award-name-col">
                         <span class="award-winner" title="${award.winner.name}">${award.winner.name}</span>
-                        <span class="award-score">${award.winner.scoreText}</span>
+                        <span class="award-sub" title="${award.winner.subText}">${award.winner.subText}</span>
                     </div>
-                    <div class="award-sub" title="${award.winner.subText}">${award.winner.subText}</div>
+                    <div class="award-score">${award.winner.scoreText}</div>
                 </div>
             `;
         }).join('');
@@ -779,7 +787,7 @@ function buildCategoryBoxHTML(cat) {
                     <h2 class="box-title" title="${displayTitle}">${displayTitle}</h2>
                     <span class="box-badge special">KÜLÖNDÍJ</span>
                 </div>
-                <div class="awards-list">${cardsHTML}</div>
+                <div class="awards-list">${rowsHTML}</div>
             </section>
         `;
     }
@@ -1005,10 +1013,10 @@ function renderAllCategories() {
     boardRows.style.setProperty('--td-fs', `${tdFs}px`);
     boardRows.style.setProperty('--th-fs', `${thFs}px`);
     boardRows.style.setProperty('--box-title-fs', `${titleFs}px`);
-    boardRows.style.setProperty('--award-label-fs', `${Math.max(12, +(tdFs * 0.56).toFixed(1))}px`);
-    boardRows.style.setProperty('--award-winner-fs', `${Math.max(16, +(tdFs * 0.92).toFixed(1))}px`);
-    boardRows.style.setProperty('--award-score-fs', `${Math.max(15, +(tdFs * 0.88).toFixed(1))}px`);
-    boardRows.style.setProperty('--award-sub-fs', `${Math.max(11, +(tdFs * 0.55).toFixed(1))}px`);
+    boardRows.style.setProperty('--award-label-fs', `${Math.max(11, +(tdFs * 0.50).toFixed(1))}px`);
+    boardRows.style.setProperty('--award-winner-fs', `${Math.max(15, +(tdFs * 0.85).toFixed(1))}px`);
+    boardRows.style.setProperty('--award-score-fs', `${Math.max(14, +(tdFs * 0.82).toFixed(1))}px`);
+    boardRows.style.setProperty('--award-sub-fs', `${Math.max(10.5, +(tdFs * 0.48).toFixed(1))}px`);
 
     requestAnimationFrame(() => {
         fitCells('.name-col', tdFs, '--name-fs', 0.62);
