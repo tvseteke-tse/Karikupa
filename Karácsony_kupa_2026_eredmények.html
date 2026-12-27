@@ -165,6 +165,20 @@
         min-width: 0;
     }
 
+    .panel-subtitle {
+        text-align: center;
+        color: #ffff00;
+        background: rgba(0, 68, 170, 0.35);
+        border: 1px solid rgba(255, 255, 0, 0.35);
+        border-radius: 4px;
+        padding: 5px 8px;
+        margin-bottom: 6px;
+        font-size: clamp(0.85rem, 1.1vw, 1.15rem);
+        font-weight: bold;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+    }
+
     table {
         width: 100%;
         border-collapse: collapse;
@@ -306,6 +320,7 @@
             border-left: none;
             border-right: none;
             padding: 0;
+            margin-bottom: 14px;
         }
         th, td {
             padding: 8px 2px;
@@ -415,6 +430,14 @@ function normalizeText(str) {
         .replace(/[\u0300-\u036f]/g, '');
 }
 
+function classifyWomenIndiv(cat, rawCat) {
+    const text = normalizeText(`${cat && cat.name ? cat.name : ''} ${rawCat && rawCat.title ? rawCat.title : ''} ${cat && cat.id ? cat.id : ''}`);
+    const isWomen = text.includes('noi') || text.includes('no ');
+    if (!isWomen) return null;
+    if (text.includes('nem igazolt')) return 'unregistered';
+    return 'registered';
+}
+
 function isNemIgazoltFerfiEgyeni(catMeta, rawCat) {
     if (!catMeta || catMeta.type !== 'indiv') return false;
     const text = normalizeText(`${catMeta.name || ''} ${rawCat && rawCat.title ? rawCat.title : ''}`);
@@ -433,12 +456,36 @@ function rebuildAllCategories() {
         });
     }
 
+    let womenRegId = null;
+    let womenUnregId = null;
+
     for (const c of indivCategories) {
+        const rawCat = indivData[c.id] || {};
+        const womenRole = classifyWomenIndiv(c, rawCat);
+        if (womenRole === 'registered') {
+            womenRegId = womenRegId || c.id;
+            continue;
+        }
+        if (womenRole === 'unregistered') {
+            womenUnregId = womenUnregId || c.id;
+            continue;
+        }
         merged.push({
             uid: `indiv:${c.id}`,
             id: c.id,
             type: 'indiv',
-            name: c.name || (indivData[c.id] && indivData[c.id].title) || c.id
+            name: c.name || rawCat.title || c.id
+        });
+    }
+
+    if (womenRegId || womenUnregId) {
+        merged.push({
+            uid: 'women_combined',
+            id: 'women_combined',
+            type: 'women_combined',
+            name: 'Női egyéni (Igazolt / Nem igazolt)',
+            regId: womenRegId,
+            unregId: womenUnregId
         });
     }
 
@@ -478,7 +525,7 @@ function updateCategoryButton() {
     const idx = allCategories.findIndex(c => c.uid === activeUid);
     const nextIdx = (idx + 1) % allCategories.length;
     const nextCat = allCategories[nextIdx];
-    const nextTypeLabel = nextCat.type === 'team' ? 'Csapat' : 'Egyéni';
+    const nextTypeLabel = nextCat.type === 'team' ? 'Csapat' : (nextCat.type === 'women_combined' ? 'Női' : 'Egyéni');
     btn.innerText = `${idx + 1}/${allCategories.length} · Következő →`;
     btn.title = `Következő (${nextTypeLabel}): ${nextCat.name}`;
 }
@@ -596,6 +643,78 @@ function isMobileView() {
     return window.innerWidth <= 768;
 }
 
+function rankIndivItems(rawCat) {
+    const rawItems = rawCat && rawCat.players
+        ? (Array.isArray(rawCat.players) ? rawCat.players : Object.values(rawCat.players))
+        : [];
+
+    const normalized = rawItems.filter(Boolean).map(item => ({
+        ...item,
+        totalNum: Number(item.total) || 0,
+        teliNum: Number(item.teli) || 0,
+        tarolNum: Number(item.tarol) || 0,
+        uresNum: Number(item.ures) || 0
+    }));
+
+    const sorted = [...normalized].sort((a, b) => {
+        if (b.totalNum !== a.totalNum) return b.totalNum - a.totalNum;
+        if (b.tarolNum !== a.tarolNum) return b.tarolNum - a.tarolNum;
+        if (a.uresNum !== b.uresNum) return a.uresNum - b.uresNum;
+        return String(a.name || '').localeCompare(String(b.name || ''), 'hu');
+    });
+
+    let currentRank = 1;
+    return sorted.map((item, index) => {
+        if (index > 0) {
+            const prev = sorted[index - 1];
+            if (item.totalNum !== prev.totalNum || item.tarolNum !== prev.tarolNum || item.uresNum !== prev.uresNum) {
+                currentRank = index + 1;
+            }
+        }
+        return { ...item, rank: currentRank };
+    });
+}
+
+function buildIndivTableHTML(rows, lblTeli, lblTarol, lblUres) {
+    const rowsHTML = rows.map(player => `
+        <tr class="${getMedalClass(player.rank, player.totalNum)}">
+            <td class="rank-col">${player.rank}.</td>
+            <td class="name-col">${player.name || '-'}</td>
+            <td class="indiv-team-col">${player.team || '-'}</td>
+            <td class="total-col ${getIndivTotalColorClass(player.totalNum)}">${player.totalNum}</td>
+            <td class="stat-col">${player.teliNum}</td>
+            <td class="stat-col">${player.tarolNum}</td>
+            <td class="stat-col ${getIndivUresColorClass(player.uresNum)}">${player.uresNum}</td>
+        </tr>
+    `).join('');
+
+    return `
+        <table>
+            <colgroup>
+                <col class="i-col-rank">
+                <col class="i-col-name">
+                <col class="i-col-team">
+                <col class="i-col-total">
+                <col class="i-col-teli">
+                <col class="i-col-tarol">
+                <col class="i-col-ures">
+            </colgroup>
+            <thead>
+                <tr>
+                    <th class="rank-col">#</th>
+                    <th class="name-col">Név</th>
+                    <th class="indiv-team-col">Csapat</th>
+                    <th class="total-col">Össz.</th>
+                    <th>${lblTeli}</th>
+                    <th>${lblTarol}</th>
+                    <th>${lblUres}</th>
+                </tr>
+            </thead>
+            <tbody>${rowsHTML}</tbody>
+        </table>
+    `;
+}
+
 function getOptimalColumns(availW, force3Cols) {
     if (isMobileView()) return 1;
     if (force3Cols) return 3;
@@ -636,11 +755,9 @@ function getFontAndRowsSettings(totalCount, availW, availH, cols, compact30) {
         const headH = Math.ceil(hfs * 1.15 + hpy * 2 + 2);
         const targetRowH = Math.max(16, (availH - headH - 4) / targetRows);
 
-        // line-height: 1.15 + 1px alsó border
         let py = Math.max(1.5, Math.min(5, Math.floor((targetRowH * 0.24) * 2) / 2));
         let fs = Math.floor(((targetRowH - py * 2 - 1) / 1.15) * 10) / 10;
 
-        // Ne legyen túl nagy a total-col (1.08x) miatt se
         const maxSafeFs = Math.floor(((targetRowH - py * 2 - 1) / (1.15 * 1.08)) * 10) / 10;
         fs = Math.max(9.5, Math.min(18, fs, maxSafeFs));
 
@@ -691,6 +808,61 @@ function renderCurrentCategory() {
     if (!catMeta) return;
 
     const badge = document.getElementById('typeBadge');
+    const wrapper = document.getElementById('columnsWrapper');
+    const container = document.getElementById('boardContainer');
+    const contentArea = document.getElementById('contentArea');
+    const headerEl = document.getElementById('boardHeader');
+    const headerH = headerEl ? headerEl.offsetHeight : 60;
+    const availW = Math.max(280, contentArea.clientWidth);
+    const mobile = isMobileView();
+    const lblTeli = mobile ? 'T' : 'Teli';
+    const lblTarol = mobile ? 'Ta' : 'Tarol';
+    const lblUres = mobile ? 'Ü' : 'Üres';
+
+    // Összevont női kategória: bal = igazolt női, jobb = nem igazolt női
+    if (catMeta.type === 'women_combined') {
+        badge.innerText = 'NŐI EGYÉNI';
+        document.getElementById('boardTitle').innerText = 'NŐI EGYÉNI · IGAZOLT / NEM IGAZOLT';
+
+        container.classList.remove('compact-30');
+        document.body.classList.remove('no-scroll-mode');
+
+        const regRaw = catMeta.regId ? (indivData[catMeta.regId] || {}) : {};
+        const unregRaw = catMeta.unregId ? (indivData[catMeta.unregId] || {}) : {};
+
+        const regRanked = rankIndivItems(regRaw);
+        const unregRanked = rankIndivItems(unregRaw);
+
+        const cols = mobile ? 1 : 2;
+        const fs = mobile ? (availW < 400 ? 12.5 : 14) : Math.min(20, Math.max(13, Math.round((availW / 115) * 10) / 10));
+        const py = mobile ? 8 : Math.max(4, Math.round(fs * 0.35 * 10) / 10);
+        const hfs = mobile ? (availW < 400 ? 10.5 : 11.5) : Math.max(10.5, Math.round(fs * 0.86 * 10) / 10);
+        const hpy = mobile ? 7 : Math.max(4, Math.round(fs * 0.32 * 10) / 10);
+
+        wrapper.style.setProperty('--cols', cols);
+        wrapper.style.setProperty('--row-fs', `${fs}px`);
+        wrapper.style.setProperty('--row-py', `${py}px`);
+        wrapper.style.setProperty('--header-fs', `${hfs}px`);
+        wrapper.style.setProperty('--header-py', `${hpy}px`);
+
+        const leftTitle = (regRaw.title || 'Igazolt női').toUpperCase();
+        const rightTitle = (unregRaw.title || 'Nem igazolt női').toUpperCase();
+
+        wrapper.innerHTML = `
+            <div class="column-panel">
+                <div class="panel-subtitle">${leftTitle}</div>
+                ${buildIndivTableHTML(regRanked, lblTeli, lblTarol, lblUres)}
+            </div>
+            <div class="column-panel">
+                <div class="panel-subtitle">${rightTitle}</div>
+                ${buildIndivTableHTML(unregRanked, lblTeli, lblTarol, lblUres)}
+            </div>
+        `;
+
+        requestAnimationFrame(() => fitTextCells(fs));
+        return;
+    }
+
     const isTeam = catMeta.type === 'team';
     badge.innerText = isTeam ? 'CSAPAT' : 'EGYÉNI';
 
@@ -700,50 +872,34 @@ function renderCurrentCategory() {
 
     document.getElementById('boardTitle').innerText = (rawCat.title || catMeta.name || 'KARÁCSONY KUPA 2026.').toUpperCase();
 
-    const compact30 = !isMobileView() && isNemIgazoltFerfiEgyeni(catMeta, rawCat);
-    const container = document.getElementById('boardContainer');
+    const compact30 = !mobile && isNemIgazoltFerfiEgyeni(catMeta, rawCat);
     container.classList.toggle('compact-30', compact30);
     document.body.classList.toggle('no-scroll-mode', compact30);
 
-    const rawItems = isTeam
-        ? (Array.isArray(rawCat.teams) ? rawCat.teams : (rawCat.teams ? Object.values(rawCat.teams) : []))
-        : (Array.isArray(rawCat.players) ? rawCat.players : (rawCat.players ? Object.values(rawCat.players) : []));
-
-    const normalized = rawItems.filter(Boolean).map(item => {
-        if (isTeam) {
-            return { ...item, ...computeTeamStats(item) };
-        }
-        return {
-            ...item,
-            totalNum: Number(item.total) || 0,
-            teliNum: Number(item.teli) || 0,
-            tarolNum: Number(item.tarol) || 0,
-            uresNum: Number(item.ures) || 0
-        };
-    });
-
-    const sorted = [...normalized].sort((a, b) => {
-        if (b.totalNum !== a.totalNum) return b.totalNum - a.totalNum;
-        if (b.tarolNum !== a.tarolNum) return b.tarolNum - a.tarolNum;
-        if (a.uresNum !== b.uresNum) return a.uresNum - b.uresNum;
-        return String(a.name || '').localeCompare(String(b.name || ''), 'hu');
-    });
-
-    let currentRank = 1;
-    const ranked = sorted.map((item, index) => {
-        if (index > 0) {
-            const prev = sorted[index - 1];
-            if (item.totalNum !== prev.totalNum || item.tarolNum !== prev.tarolNum || item.uresNum !== prev.uresNum) {
-                currentRank = index + 1;
+    let ranked = [];
+    if (isTeam) {
+        const rawItems = Array.isArray(rawCat.teams) ? rawCat.teams : (rawCat.teams ? Object.values(rawCat.teams) : []);
+        const normalized = rawItems.filter(Boolean).map(item => ({ ...item, ...computeTeamStats(item) }));
+        const sorted = [...normalized].sort((a, b) => {
+            if (b.totalNum !== a.totalNum) return b.totalNum - a.totalNum;
+            if (b.tarolNum !== a.tarolNum) return b.tarolNum - a.tarolNum;
+            if (a.uresNum !== b.uresNum) return a.uresNum - b.uresNum;
+            return String(a.name || '').localeCompare(String(b.name || ''), 'hu');
+        });
+        let currentRank = 1;
+        ranked = sorted.map((item, index) => {
+            if (index > 0) {
+                const prev = sorted[index - 1];
+                if (item.totalNum !== prev.totalNum || item.tarolNum !== prev.tarolNum || item.uresNum !== prev.uresNum) {
+                    currentRank = index + 1;
+                }
             }
-        }
-        return { ...item, rank: currentRank };
-    });
+            return { ...item, rank: currentRank };
+        });
+    } else {
+        ranked = rankIndivItems(rawCat);
+    }
 
-    const contentArea = document.getElementById('contentArea');
-    const headerEl = document.getElementById('boardHeader');
-    const headerH = headerEl ? headerEl.offsetHeight : 60;
-    const availW = Math.max(280, contentArea.clientWidth);
     const availH = compact30
         ? Math.max(200, window.innerHeight - headerH - 26)
         : Math.max(200, window.innerHeight - 90);
@@ -752,12 +908,6 @@ function renderCurrentCategory() {
     const cfg = getFontAndRowsSettings(ranked.length, availW, availH, cols, compact30);
     const columns = fillColumnsSequentially(ranked, cfg.maxRowsPerCol, cols);
 
-    const mobile = isMobileView();
-    const lblTeli = mobile ? 'T' : 'Teli';
-    const lblTarol = mobile ? 'Ta' : 'Tarol';
-    const lblUres = mobile ? 'Ü' : 'Üres';
-
-    const wrapper = document.getElementById('columnsWrapper');
     wrapper.style.setProperty('--cols', cols);
     wrapper.style.setProperty('--row-fs', `${cfg.fs}px`);
     wrapper.style.setProperty('--row-py', `${cfg.py}px`);
@@ -806,43 +956,7 @@ function renderCurrentCategory() {
                 </table>
             `;
         } else {
-            const rowsHTML = slice.map(player => `
-                <tr class="${getMedalClass(player.rank, player.totalNum)}">
-                    <td class="rank-col">${player.rank}.</td>
-                    <td class="name-col">${player.name || '-'}</td>
-                    <td class="indiv-team-col">${player.team || '-'}</td>
-                    <td class="total-col ${getIndivTotalColorClass(player.totalNum)}">${player.totalNum}</td>
-                    <td class="stat-col">${player.teliNum}</td>
-                    <td class="stat-col">${player.tarolNum}</td>
-                    <td class="stat-col ${getIndivUresColorClass(player.uresNum)}">${player.uresNum}</td>
-                </tr>
-            `).join('');
-
-            panel.innerHTML = `
-                <table>
-                    <colgroup>
-                        <col class="i-col-rank">
-                        <col class="i-col-name">
-                        <col class="i-col-team">
-                        <col class="i-col-total">
-                        <col class="i-col-teli">
-                        <col class="i-col-tarol">
-                        <col class="i-col-ures">
-                    </colgroup>
-                    <thead>
-                        <tr>
-                            <th class="rank-col">#</th>
-                            <th class="name-col">Név</th>
-                            <th class="indiv-team-col">Csapat</th>
-                            <th class="total-col">Össz.</th>
-                            <th>${lblTeli}</th>
-                            <th>${lblTarol}</th>
-                            <th>${lblUres}</th>
-                        </tr>
-                    </thead>
-                    <tbody>${rowsHTML}</tbody>
-                </table>
-            `;
+            panel.innerHTML = buildIndivTableHTML(slice, lblTeli, lblTarol, lblUres);
         }
 
         wrapper.appendChild(panel);
