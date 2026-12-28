@@ -171,8 +171,8 @@
         background: rgba(0, 68, 170, 0.35);
         border: 1px solid rgba(255, 255, 0, 0.35);
         border-radius: 4px;
-        padding: 6px 8px;
-        margin-bottom: 8px;
+        padding: 7px 8px;
+        margin-bottom: 10px;
         font-size: clamp(0.85rem, 1.1vw, 1.15rem);
         font-weight: bold;
         letter-spacing: 1px;
@@ -189,17 +189,17 @@
     th {
         color: #ffff00;
         border-bottom: 2px solid #0044aa;
-        padding: var(--header-py, 9px) 3px;
+        padding: var(--header-py, 11px) 3px;
         font-size: var(--header-fs, 0.92rem);
         text-align: center;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
-        line-height: 1.25;
+        line-height: 1.32;
     }
 
     td {
-        padding: var(--row-py, 10px) 3px;
+        padding: var(--row-py, 13px) 3px;
         text-align: center;
         border-bottom: 1px solid #002b66;
         font-size: var(--row-fs, 1.05rem);
@@ -207,23 +207,23 @@
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
-        line-height: 1.32;
+        line-height: 1.48;
     }
 
-    /* Asztali oszlopszélességek (keskenyebb csapatnév cellák) */
-    .t-col-rank  { width: 10%; }
-    .t-col-team  { width: 36%; }
-    .t-col-total { width: 18%; }
-    .t-col-teli  { width: 12%; }
-    .t-col-tarol { width: 12%; }
-    .t-col-ures  { width: 12%; }
+    /* Asztali oszlopszélességek (keskeny csapatnév oszlopok) */
+    .t-col-rank  { width: 11%; }
+    .t-col-team  { width: 27%; }
+    .t-col-total { width: 20%; }
+    .t-col-teli  { width: 14%; }
+    .t-col-tarol { width: 14%; }
+    .t-col-ures  { width: 14%; }
 
-    .i-col-rank  { width: 8.5%; }
-    .i-col-name  { width: 29%; }
-    .i-col-team  { width: 20%; }
-    .i-col-total { width: 14.5%; }
-    .i-col-teli  { width: 9.5%; }
-    .i-col-tarol { width: 9.5%; }
+    .i-col-rank  { width: 9%; }
+    .i-col-name  { width: 31%; }
+    .i-col-team  { width: 15%; }
+    .i-col-total { width: 16%; }
+    .i-col-teli  { width: 10%; }
+    .i-col-tarol { width: 10%; }
     .i-col-ures  { width: 9%; }
 
     .rank-col { color: #ffffff; text-align: center; }
@@ -323,25 +323,25 @@
             margin-bottom: 14px;
         }
         th, td {
-            padding: 10px 2px;
+            padding: 13px 2px;
         }
 
         /* Egyéni mobil oszloparányok */
         .i-col-rank  { width: 10%; }
-        .i-col-name  { width: 32%; }
-        .i-col-team  { width: 18%; }
-        .i-col-total { width: 13%; }
+        .i-col-name  { width: 35%; }
+        .i-col-team  { width: 14%; }
+        .i-col-total { width: 14%; }
         .i-col-teli  { width: 9%; }
         .i-col-tarol { width: 9%; }
         .i-col-ures  { width: 9%; }
 
         /* Csapat mobil oszloparányok */
-        .t-col-rank  { width: 11%; }
-        .t-col-team  { width: 34%; }
-        .t-col-total { width: 19%; }
-        .t-col-teli  { width: 12%; }
-        .t-col-tarol { width: 12%; }
-        .t-col-ures  { width: 12%; }
+        .t-col-rank  { width: 12%; }
+        .t-col-team  { width: 26%; }
+        .t-col-total { width: 20%; }
+        .t-col-teli  { width: 14%; }
+        .t-col-tarol { width: 14%; }
+        .t-col-ures  { width: 14%; }
     }
 </style>
 
@@ -844,9 +844,9 @@ function getFontAndRowsSettings(totalCount, availW, availH, cols, compact30) {
     if (isMobileView() || cols <= 1) {
         return {
             fs: availW < 400 ? 12.5 : 14.5,
-            py: 10,
+            py: 13,
             hfs: availW < 400 ? 10.5 : 12,
-            hpy: 9,
+            hpy: 11,
             maxRowsPerCol: totalCount
         };
     }
@@ -854,26 +854,26 @@ function getFontAndRowsSettings(totalCount, availW, availH, cols, compact30) {
     if (compact30) {
         const targetRows = Math.max(30, Math.ceil(totalCount / cols));
         const hfs = Math.max(10, Math.min(13.5, Math.round((availH / 76) * 10) / 10));
-        const hpy = 5;
-        const headH = Math.ceil(hfs * 1.25 + hpy * 2 + 2);
+        const hpy = 6;
+        const headH = Math.ceil(hfs * 1.32 + hpy * 2 + 2);
         const targetRowH = Math.max(18, (availH - headH - 4) / targetRows);
 
-        let py = Math.max(2.5, Math.min(6, Math.floor((targetRowH * 0.25) * 2) / 2));
-        let fs = Math.floor(((targetRowH - py * 2 - 1) / 1.32) * 10) / 10;
+        let py = Math.max(3, Math.min(7, Math.floor((targetRowH * 0.28) * 2) / 2));
+        let fs = Math.floor(((targetRowH - py * 2 - 1) / 1.48) * 10) / 10;
 
-        const maxSafeFs = Math.floor(((targetRowH - py * 2 - 1) / (1.32 * 1.08)) * 10) / 10;
+        const maxSafeFs = Math.floor(((targetRowH - py * 2 - 1) / (1.48 * 1.08)) * 10) / 10;
         fs = Math.max(9.5, Math.min(18, fs, maxSafeFs));
 
         return { fs, py, hfs, hpy, maxRowsPerCol: targetRows };
     }
 
     const fs = Math.min(20, Math.max(13.5, Math.round((availW / 95) * 10) / 10));
-    const py = Math.max(7, Math.round(fs * 0.45 * 10) / 10);
+    const py = Math.max(10, Math.round(fs * 0.62 * 10) / 10);
     const hfs = Math.max(11, Math.round(fs * 0.88 * 10) / 10);
-    const hpy = Math.max(6, Math.round(fs * 0.4 * 10) / 10);
+    const hpy = Math.max(8, Math.round(fs * 0.52 * 10) / 10);
 
-    const rowH = fs * 1.32 + py * 2 + 1;
-    const headH = hfs * 1.25 + hpy * 2 + 2;
+    const rowH = fs * 1.48 + py * 2 + 1;
+    const headH = hfs * 1.32 + hpy * 2 + 2;
     const fitRows = Math.max(1, Math.floor((Math.max(200, availH) - headH) / rowH));
     const maxRowsPerCol = Math.max(fitRows, Math.ceil(totalCount / cols));
 
@@ -940,9 +940,9 @@ function renderCurrentCategory() {
 
         const cols = mobile ? 1 : 3;
         const fs = mobile ? (availW < 400 ? 12.5 : 14.5) : Math.min(21, Math.max(13.5, Math.round((availW / 120) * 10) / 10));
-        const py = mobile ? 10 : Math.max(8, Math.round(fs * 0.5 * 10) / 10);
+        const py = mobile ? 13 : Math.max(12, Math.round(fs * 0.72 * 10) / 10);
         const hfs = mobile ? (availW < 400 ? 10.5 : 12) : Math.max(11, Math.round(fs * 0.88 * 10) / 10);
-        const hpy = mobile ? 9 : Math.max(7, Math.round(fs * 0.42 * 10) / 10);
+        const hpy = mobile ? 11 : Math.max(9, Math.round(fs * 0.56 * 10) / 10);
 
         wrapper.style.setProperty('--cols', cols);
         wrapper.style.setProperty('--row-fs', `${fs}px`);
@@ -989,9 +989,9 @@ function renderCurrentCategory() {
 
         const cols = mobile ? 1 : 2;
         const fs = mobile ? (availW < 400 ? 12.5 : 14.5) : Math.min(20, Math.max(13.5, Math.round((availW / 110) * 10) / 10));
-        const py = mobile ? 10 : Math.max(7, Math.round(fs * 0.45 * 10) / 10);
+        const py = mobile ? 13 : Math.max(11, Math.round(fs * 0.65 * 10) / 10);
         const hfs = mobile ? (availW < 400 ? 10.5 : 12) : Math.max(11, Math.round(fs * 0.88 * 10) / 10);
-        const hpy = mobile ? 9 : Math.max(6, Math.round(fs * 0.4 * 10) / 10);
+        const hpy = mobile ? 11 : Math.max(8, Math.round(fs * 0.52 * 10) / 10);
 
         wrapper.style.setProperty('--cols', cols);
         wrapper.style.setProperty('--row-fs', `${fs}px`);
