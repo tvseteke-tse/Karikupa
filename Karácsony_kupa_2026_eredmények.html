@@ -438,6 +438,13 @@ function classifyWomenIndiv(cat, rawCat) {
     return 'registered';
 }
 
+function classifyTeamCategory(cat, rawCat) {
+    const text = normalizeText(`${cat && cat.name ? cat.name : ''} ${rawCat && rawCat.title ? rawCat.title : ''} ${cat && cat.id ? cat.id : ''}`);
+    if (text.includes('noi') || text.includes('no ')) return 'women';
+    if (text.includes('nem igazolt')) return 'unregistered';
+    return 'registered';
+}
+
 function isNemIgazoltFerfiEgyeni(catMeta, rawCat) {
     if (!catMeta || catMeta.type !== 'indiv') return false;
     const text = normalizeText(`${catMeta.name || ''} ${rawCat && rawCat.title ? rawCat.title : ''}`);
@@ -447,13 +454,44 @@ function isNemIgazoltFerfiEgyeni(catMeta, rawCat) {
 function rebuildAllCategories() {
     const merged = [];
 
+    let teamWomenId = null;
+    let teamUnregId = null;
+    let teamRegId = null;
+    const extraTeams = [];
+
     for (const c of teamCategories) {
+        const rawCat = teamData[c.id] || {};
+        const role = classifyTeamCategory(c, rawCat);
+        if (role === 'women' && !teamWomenId) {
+            teamWomenId = c.id;
+        } else if (role === 'unregistered' && !teamUnregId) {
+            teamUnregId = c.id;
+        } else if (role === 'registered' && !teamRegId) {
+            teamRegId = c.id;
+        } else {
+            extraTeams.push({
+                uid: `team:${c.id}`,
+                id: c.id,
+                type: 'team',
+                name: c.name || rawCat.title || c.id
+            });
+        }
+    }
+
+    if (teamWomenId || teamUnregId || teamRegId) {
         merged.push({
-            uid: `team:${c.id}`,
-            id: c.id,
-            type: 'team',
-            name: c.name || (teamData[c.id] && teamData[c.id].title) || c.id
+            uid: 'teams_combined',
+            id: 'teams_combined',
+            type: 'teams_combined',
+            name: 'Csapatok (Női / Nem igazolt / Igazolt)',
+            womenId: teamWomenId,
+            unregId: teamUnregId,
+            regId: teamRegId
         });
+    }
+
+    for (const t of extraTeams) {
+        merged.push(t);
     }
 
     let womenRegId = null;
@@ -525,7 +563,10 @@ function updateCategoryButton() {
     const idx = allCategories.findIndex(c => c.uid === activeUid);
     const nextIdx = (idx + 1) % allCategories.length;
     const nextCat = allCategories[nextIdx];
-    const nextTypeLabel = nextCat.type === 'team' ? 'Csapat' : (nextCat.type === 'women_combined' ? 'Női' : 'Egyéni');
+    const nextTypeLabel =
+        nextCat.type === 'teams_combined' ? 'Csapatok' :
+        nextCat.type === 'team' ? 'Csapat' :
+        nextCat.type === 'women_combined' ? 'Női' : 'Egyéni';
     btn.innerText = `${idx + 1}/${allCategories.length} · Következő →`;
     btn.title = `Következő (${nextTypeLabel}): ${nextCat.name}`;
 }
@@ -641,6 +682,68 @@ function getMedalClass(rank, totalNum) {
 
 function isMobileView() {
     return window.innerWidth <= 768;
+}
+
+function rankTeamItems(rawCat) {
+    const rawItems = rawCat && rawCat.teams
+        ? (Array.isArray(rawCat.teams) ? rawCat.teams : Object.values(rawCat.teams))
+        : [];
+
+    const normalized = rawItems.filter(Boolean).map(item => ({ ...item, ...computeTeamStats(item) }));
+    const sorted = [...normalized].sort((a, b) => {
+        if (b.totalNum !== a.totalNum) return b.totalNum - a.totalNum;
+        if (b.tarolNum !== a.tarolNum) return b.tarolNum - a.tarolNum;
+        if (a.uresNum !== b.uresNum) return a.uresNum - b.uresNum;
+        return String(a.name || '').localeCompare(String(b.name || ''), 'hu');
+    });
+
+    let currentRank = 1;
+    return sorted.map((item, index) => {
+        if (index > 0) {
+            const prev = sorted[index - 1];
+            if (item.totalNum !== prev.totalNum || item.tarolNum !== prev.tarolNum || item.uresNum !== prev.uresNum) {
+                currentRank = index + 1;
+            }
+        }
+        return { ...item, rank: currentRank };
+    });
+}
+
+function buildTeamTableHTML(rows, lblTeli, lblTarol, lblUres) {
+    const rowsHTML = rows.map(team => `
+        <tr class="${getMedalClass(team.rank, team.totalNum)}">
+            <td class="rank-col">${team.rank}.</td>
+            <td class="team-col">${team.name || '-'}</td>
+            <td class="total-col ${getTeamTotalColorClass(team.totalNum)}">${team.totalNum}</td>
+            <td class="stat-col">${team.teliNum}</td>
+            <td class="stat-col">${team.tarolNum}</td>
+            <td class="stat-col ${getTeamUresColorClass(team.uresNum)}">${team.uresNum}</td>
+        </tr>
+    `).join('');
+
+    return `
+        <table>
+            <colgroup>
+                <col class="t-col-rank">
+                <col class="t-col-team">
+                <col class="t-col-total">
+                <col class="t-col-teli">
+                <col class="t-col-tarol">
+                <col class="t-col-ures">
+            </colgroup>
+            <thead>
+                <tr>
+                    <th class="rank-col">#</th>
+                    <th class="team-col">Csapat</th>
+                    <th class="total-col">Össz.</th>
+                    <th>${lblTeli}</th>
+                    <th>${lblTarol}</th>
+                    <th>${lblUres}</th>
+                </tr>
+            </thead>
+            <tbody>${rowsHTML}</tbody>
+        </table>
+    `;
 }
 
 function rankIndivItems(rawCat) {
@@ -819,6 +922,57 @@ function renderCurrentCategory() {
     const lblTarol = mobile ? 'Ta' : 'Tarol';
     const lblUres = mobile ? 'Ü' : 'Üres';
 
+    // Összevont csapat kategória: bal = női, közép = nem igazolt, jobb = igazolt
+    if (catMeta.type === 'teams_combined') {
+        badge.innerText = 'CSAPATOK';
+        document.getElementById('boardTitle').innerText = 'CSAPATOK · NŐI / NEM IGAZOLT / IGAZOLT';
+
+        container.classList.remove('compact-30');
+        document.body.classList.remove('no-scroll-mode');
+
+        const womenRaw = catMeta.womenId ? (teamData[catMeta.womenId] || {}) : {};
+        const unregRaw = catMeta.unregId ? (teamData[catMeta.unregId] || {}) : {};
+        const regRaw = catMeta.regId ? (teamData[catMeta.regId] || {}) : {};
+
+        const womenRanked = rankTeamItems(womenRaw);
+        const unregRanked = rankTeamItems(unregRaw);
+        const regRanked = rankTeamItems(regRaw);
+
+        const cols = mobile ? 1 : 3;
+        const fs = mobile ? (availW < 400 ? 12.5 : 14) : Math.min(20, Math.max(12.5, Math.round((availW / 130) * 10) / 10));
+        const py = mobile ? 8 : Math.max(4, Math.round(fs * 0.35 * 10) / 10);
+        const hfs = mobile ? (availW < 400 ? 10.5 : 11.5) : Math.max(10.5, Math.round(fs * 0.86 * 10) / 10);
+        const hpy = mobile ? 7 : Math.max(4, Math.round(fs * 0.32 * 10) / 10);
+
+        wrapper.style.setProperty('--cols', cols);
+        wrapper.style.setProperty('--row-fs', `${fs}px`);
+        wrapper.style.setProperty('--row-py', `${py}px`);
+        wrapper.style.setProperty('--header-fs', `${hfs}px`);
+        wrapper.style.setProperty('--header-py', `${hpy}px`);
+
+        const leftTitle = (womenRaw.title || 'Női csapatok').toUpperCase();
+        const midTitle = (unregRaw.title || 'Nem igazolt csapatok').toUpperCase();
+        const rightTitle = (regRaw.title || 'Igazolt csapatok').toUpperCase();
+
+        wrapper.innerHTML = `
+            <div class="column-panel">
+                <div class="panel-subtitle">${leftTitle}</div>
+                ${buildTeamTableHTML(womenRanked, lblTeli, lblTarol, lblUres)}
+            </div>
+            <div class="column-panel">
+                <div class="panel-subtitle">${midTitle}</div>
+                ${buildTeamTableHTML(unregRanked, lblTeli, lblTarol, lblUres)}
+            </div>
+            <div class="column-panel">
+                <div class="panel-subtitle">${rightTitle}</div>
+                ${buildTeamTableHTML(regRanked, lblTeli, lblTarol, lblUres)}
+            </div>
+        `;
+
+        requestAnimationFrame(() => fitTextCells(fs));
+        return;
+    }
+
     // Összevont női kategória: bal = igazolt női, jobb = nem igazolt női
     if (catMeta.type === 'women_combined') {
         badge.innerText = 'NŐI EGYÉNI';
@@ -876,29 +1030,7 @@ function renderCurrentCategory() {
     container.classList.toggle('compact-30', compact30);
     document.body.classList.toggle('no-scroll-mode', compact30);
 
-    let ranked = [];
-    if (isTeam) {
-        const rawItems = Array.isArray(rawCat.teams) ? rawCat.teams : (rawCat.teams ? Object.values(rawCat.teams) : []);
-        const normalized = rawItems.filter(Boolean).map(item => ({ ...item, ...computeTeamStats(item) }));
-        const sorted = [...normalized].sort((a, b) => {
-            if (b.totalNum !== a.totalNum) return b.totalNum - a.totalNum;
-            if (b.tarolNum !== a.tarolNum) return b.tarolNum - a.tarolNum;
-            if (a.uresNum !== b.uresNum) return a.uresNum - b.uresNum;
-            return String(a.name || '').localeCompare(String(b.name || ''), 'hu');
-        });
-        let currentRank = 1;
-        ranked = sorted.map((item, index) => {
-            if (index > 0) {
-                const prev = sorted[index - 1];
-                if (item.totalNum !== prev.totalNum || item.tarolNum !== prev.tarolNum || item.uresNum !== prev.uresNum) {
-                    currentRank = index + 1;
-                }
-            }
-            return { ...item, rank: currentRank };
-        });
-    } else {
-        ranked = rankIndivItems(rawCat);
-    }
+    const ranked = isTeam ? rankTeamItems(rawCat) : rankIndivItems(rawCat);
 
     const availH = compact30
         ? Math.max(200, window.innerHeight - headerH - 26)
@@ -919,46 +1051,9 @@ function renderCurrentCategory() {
         const slice = columns[c] || [];
         const panel = document.createElement('div');
         panel.className = 'column-panel';
-
-        if (isTeam) {
-            const rowsHTML = slice.map(team => `
-                <tr class="${getMedalClass(team.rank, team.totalNum)}">
-                    <td class="rank-col">${team.rank}.</td>
-                    <td class="team-col">${team.name || '-'}</td>
-                    <td class="total-col ${getTeamTotalColorClass(team.totalNum)}">${team.totalNum}</td>
-                    <td class="stat-col">${team.teliNum}</td>
-                    <td class="stat-col">${team.tarolNum}</td>
-                    <td class="stat-col ${getTeamUresColorClass(team.uresNum)}">${team.uresNum}</td>
-                </tr>
-            `).join('');
-
-            panel.innerHTML = `
-                <table>
-                    <colgroup>
-                        <col class="t-col-rank">
-                        <col class="t-col-team">
-                        <col class="t-col-total">
-                        <col class="t-col-teli">
-                        <col class="t-col-tarol">
-                        <col class="t-col-ures">
-                    </colgroup>
-                    <thead>
-                        <tr>
-                            <th class="rank-col">#</th>
-                            <th class="team-col">Csapat</th>
-                            <th class="total-col">Össz.</th>
-                            <th>${lblTeli}</th>
-                            <th>${lblTarol}</th>
-                            <th>${lblUres}</th>
-                        </tr>
-                    </thead>
-                    <tbody>${rowsHTML}</tbody>
-                </table>
-            `;
-        } else {
-            panel.innerHTML = buildIndivTableHTML(slice, lblTeli, lblTarol, lblUres);
-        }
-
+        panel.innerHTML = isTeam
+            ? buildTeamTableHTML(slice, lblTeli, lblTarol, lblUres)
+            : buildIndivTableHTML(slice, lblTeli, lblTarol, lblUres);
         wrapper.appendChild(panel);
     }
 
