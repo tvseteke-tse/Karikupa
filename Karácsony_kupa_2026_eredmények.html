@@ -379,6 +379,10 @@ const firebaseConfig = {
 if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
 const db = firebase.database();
 
+const UNREG_MEN_COLS = 3;
+const UNREG_MEN_ROWS_PER_COL = 20;
+const UNREG_MEN_PAGE_SIZE = UNREG_MEN_COLS * UNREG_MEN_ROWS_PER_COL; // 60 fő / lap
+
 let teamCategories = [];
 let teamData = {};
 let indivCategories = [];
@@ -445,10 +449,10 @@ function classifyTeamCategory(cat, rawCat) {
     return 'registered';
 }
 
-function isNemIgazoltFerfiEgyeni(catMeta, rawCat) {
-    if (!catMeta || catMeta.type !== 'indiv') return false;
-    const text = normalizeText(`${catMeta.name || ''} ${rawCat && rawCat.title ? rawCat.title : ''}`);
-    return text.includes('nem igazolt') && text.includes('ferfi');
+function isNemIgazoltFerfiEgyeni(cat, rawCat) {
+    const text = normalizeText(`${cat && cat.name ? cat.name : ''} ${rawCat && rawCat.title ? rawCat.title : ''} ${cat && cat.id ? cat.id : ''}`);
+    const isWomen = text.includes('noi') || text.includes('no ');
+    return !isWomen && text.includes('nem igazolt') && text.includes('ferfi');
 }
 
 function rebuildAllCategories() {
@@ -508,6 +512,25 @@ function rebuildAllCategories() {
             womenUnregId = womenUnregId || c.id;
             continue;
         }
+
+        if (isNemIgazoltFerfiEgyeni(c, rawCat)) {
+            const rankedCount = rankIndivItems(rawCat).length;
+            const totalPages = Math.max(2, Math.ceil(rankedCount / UNREG_MEN_PAGE_SIZE));
+            const baseTitle = c.name || rawCat.title || c.id;
+
+            for (let page = 0; page < totalPages; page++) {
+                merged.push({
+                    uid: `indiv_paged:${c.id}:${page}`,
+                    id: c.id,
+                    type: 'indiv_paged',
+                    pageIndex: page,
+                    totalPages,
+                    name: `${baseTitle} (${page + 1}/${totalPages})`
+                });
+            }
+            continue;
+        }
+
         merged.push({
             uid: `indiv:${c.id}`,
             id: c.id,
@@ -852,17 +875,17 @@ function getFontAndRowsSettings(totalCount, availW, availH, cols, compact30) {
     }
 
     if (compact30) {
-        const targetRows = Math.max(30, Math.ceil(totalCount / cols));
-        const hfs = Math.max(10, Math.min(13.5, Math.round((availH / 76) * 10) / 10));
+        const targetRows = Math.max(20, Math.ceil(totalCount / cols));
+        const hfs = Math.max(10.5, Math.min(14, Math.round((availH / 65) * 10) / 10));
         const hpy = 6;
         const headH = Math.ceil(hfs * 1.32 + hpy * 2 + 2);
-        const targetRowH = Math.max(18, (availH - headH - 4) / targetRows);
+        const targetRowH = Math.max(20, (availH - headH - 4) / targetRows);
 
-        let py = Math.max(3, Math.min(7, Math.floor((targetRowH * 0.28) * 2) / 2));
+        let py = Math.max(4, Math.min(9, Math.floor((targetRowH * 0.28) * 2) / 2));
         let fs = Math.floor(((targetRowH - py * 2 - 1) / 1.48) * 10) / 10;
 
         const maxSafeFs = Math.floor(((targetRowH - py * 2 - 1) / (1.48 * 1.08)) * 10) / 10;
-        fs = Math.max(9.5, Math.min(18, fs, maxSafeFs));
+        fs = Math.max(10.5, Math.min(19, fs, maxSafeFs));
 
         return { fs, py, hfs, hpy, maxRowsPerCol: targetRows };
     }
@@ -925,7 +948,7 @@ function renderCurrentCategory() {
     // Összevont csapat kategória: bal = női, közép = nem igazolt, jobb = igazolt
     if (catMeta.type === 'teams_combined') {
         badge.innerText = 'CSAPATOK';
-        document.getElementById('boardTitle').innerText = 'CSAPATOK · NŐI / NEM IGAZOLT / IGAZOLT';
+        document.getElementById('boardTitle').innerText = 'CSAPATOK';
 
         container.classList.remove('compact-30');
         document.body.classList.remove('no-scroll-mode');
@@ -976,7 +999,7 @@ function renderCurrentCategory() {
     // Összevont női kategória: bal = igazolt női, jobb = nem igazolt női
     if (catMeta.type === 'women_combined') {
         badge.innerText = 'NŐI EGYÉNI';
-        document.getElementById('boardTitle').innerText = 'NŐI EGYÉNI · IGAZOLT / NEM IGAZOLT';
+        document.getElementById('boardTitle').innerText = 'NŐI EGYÉNI';
 
         container.classList.remove('compact-30');
         document.body.classList.remove('no-scroll-mode');
@@ -1017,6 +1040,57 @@ function renderCurrentCategory() {
         return;
     }
 
+    // Lapozott nem igazolt férfi egyéni: 3 oszlop × 20 fő = 60 fő / lap, dinamikus lapszámmal
+    if (catMeta.type === 'indiv_paged') {
+        const rawCat = indivData[catMeta.id] || { title: catMeta.name, players: [] };
+        const fullRanked = rankIndivItems(rawCat);
+        const totalPages = Math.max(2, Math.ceil(fullRanked.length / UNREG_MEN_PAGE_SIZE));
+        const page = Math.min(catMeta.pageIndex || 0, totalPages - 1);
+        const startIdx = page * UNREG_MEN_PAGE_SIZE;
+        const pageRows = fullRanked.slice(startIdx, startIdx + UNREG_MEN_PAGE_SIZE);
+
+        const baseTitle = (rawCat.title || catMeta.name || 'NEM IGAZOLT FÉRFI EGYÉNI').toUpperCase();
+        const rangeStart = startIdx + 1;
+        const rangeEnd = startIdx + pageRows.length;
+        const rangeText = pageRows.length > 0 ? ` (${rangeStart}–${rangeEnd}.)` : '';
+
+        badge.innerText = `EGYÉNI ${page + 1}/${totalPages}`;
+        document.getElementById('boardTitle').innerText = `${baseTitle} · ${page + 1}/${totalPages}. LAP${rangeText}`;
+
+        const compactPaged = !mobile;
+        container.classList.toggle('compact-30', compactPaged);
+        document.body.classList.toggle('no-scroll-mode', compactPaged);
+
+        const cols = mobile ? 1 : UNREG_MEN_COLS;
+        const availH = Math.max(240, window.innerHeight - headerH - 26);
+        const cfg = getFontAndRowsSettings(pageRows.length, availW, availH, cols, compactPaged);
+        const maxRowsPerCol = mobile ? pageRows.length : UNREG_MEN_ROWS_PER_COL;
+        const columns = fillColumnsSequentially(pageRows, maxRowsPerCol, cols);
+
+        wrapper.style.setProperty('--cols', cols);
+        wrapper.style.setProperty('--row-fs', `${cfg.fs}px`);
+        wrapper.style.setProperty('--row-py', `${cfg.py}px`);
+        wrapper.style.setProperty('--header-fs', `${cfg.hfs}px`);
+        wrapper.style.setProperty('--header-py', `${cfg.hpy}px`);
+        wrapper.innerHTML = '';
+
+        for (let c = 0; c < cols; c++) {
+            const slice = columns[c] || [];
+            const colStart = startIdx + c * UNREG_MEN_ROWS_PER_COL + 1;
+            const colEnd = startIdx + c * UNREG_MEN_ROWS_PER_COL + slice.length;
+            const panel = document.createElement('div');
+            panel.className = 'column-panel';
+            const sub = slice.length > 0
+                ? `<div class="panel-subtitle">${colStart}–${colEnd}. HELYEZETT</div>`
+                : `<div class="panel-subtitle">${colStart}. HELYEZETTŐL (ÜRES)</div>`;
+            panel.innerHTML = `${sub}${buildIndivTableHTML(slice, lblTeli, lblTarol, lblUres)}`;
+            wrapper.appendChild(panel);
+        }
+
+        requestAnimationFrame(() => fitTextCells(cfg.fs));
+        return;
+    }
+
     const isTeam = catMeta.type === 'team';
     badge.innerText = isTeam ? 'CSAPAT' : 'EGYÉNI';
 
@@ -1026,18 +1100,14 @@ function renderCurrentCategory() {
 
     document.getElementById('boardTitle').innerText = (rawCat.title || catMeta.name || 'KARÁCSONY KUPA 2026.').toUpperCase();
 
-    const compact30 = !mobile && isNemIgazoltFerfiEgyeni(catMeta, rawCat);
-    container.classList.toggle('compact-30', compact30);
-    document.body.classList.toggle('no-scroll-mode', compact30);
+    container.classList.remove('compact-30');
+    document.body.classList.remove('no-scroll-mode');
 
     const ranked = isTeam ? rankTeamItems(rawCat) : rankIndivItems(rawCat);
+    const availH = Math.max(200, window.innerHeight - 90);
 
-    const availH = compact30
-        ? Math.max(200, window.innerHeight - headerH - 26)
-        : Math.max(200, window.innerHeight - 90);
-
-    const cols = getOptimalColumns(availW, compact30);
-    const cfg = getFontAndRowsSettings(ranked.length, availW, availH, cols, compact30);
+    const cols = getOptimalColumns(availW, false);
+    const cfg = getFontAndRowsSettings(ranked.length, availW, availH, cols, false);
     const columns = fillColumnsSequentially(ranked, cfg.maxRowsPerCol, cols);
 
     wrapper.style.setProperty('--cols', cols);
