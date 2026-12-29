@@ -52,7 +52,7 @@
     }
 
     .board-container.compact-30 header {
-        margin-bottom: 6px;
+        margin-bottom: 5px;
     }
 
     .header-left {
@@ -125,7 +125,7 @@
     }
 
     .board-container.compact-30 h1 {
-        font-size: clamp(1.05rem, 1.75vw, 1.85rem);
+        font-size: clamp(1rem, 1.6vw, 1.7rem);
         line-height: 1.1;
     }
 
@@ -171,9 +171,9 @@
         background: rgba(0, 68, 170, 0.35);
         border: 1px solid rgba(255, 255, 0, 0.35);
         border-radius: 4px;
-        padding: 7px 8px;
-        margin-bottom: 10px;
-        font-size: clamp(0.85rem, 1.1vw, 1.15rem);
+        padding: 5px 8px;
+        margin-bottom: 6px;
+        font-size: clamp(0.8rem, 1vw, 1.08rem);
         font-weight: bold;
         letter-spacing: 1px;
         text-transform: uppercase;
@@ -189,17 +189,17 @@
     th {
         color: #ffff00;
         border-bottom: 2px solid #0044aa;
-        padding: var(--header-py, 11px) 3px;
+        padding: var(--header-py, 9px) 3px;
         font-size: var(--header-fs, 0.92rem);
         text-align: center;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
-        line-height: 1.32;
+        line-height: 1.25;
     }
 
     td {
-        padding: var(--row-py, 13px) 3px;
+        padding: var(--row-py, 10px) 3px;
         text-align: center;
         border-bottom: 1px solid #002b66;
         font-size: var(--row-fs, 1.05rem);
@@ -207,7 +207,7 @@
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
-        line-height: 1.48;
+        line-height: 1.32;
     }
 
     /* Asztali oszlopszélességek (keskeny csapatnév oszlopok) */
@@ -323,7 +323,7 @@
             margin-bottom: 14px;
         }
         th, td {
-            padding: 13px 2px;
+            padding: 11px 2px;
         }
 
         /* Egyéni mobil oszloparányok */
@@ -863,42 +863,44 @@ function fillColumnsSequentially(ranked, maxRowsPerCol, cols) {
     return buckets;
 }
 
-function getFontAndRowsSettings(totalCount, availW, availH, cols, compact30) {
+function getFontAndRowsSettings(totalCount, availW, availH, cols, compactMode, hasSubtitle = false) {
     if (isMobileView() || cols <= 1) {
         return {
             fs: availW < 400 ? 12.5 : 14.5,
-            py: 13,
+            py: 11,
             hfs: availW < 400 ? 10.5 : 12,
-            hpy: 11,
+            hpy: 9,
             maxRowsPerCol: totalCount
         };
     }
 
-    if (compact30) {
-        const targetRows = Math.max(20, Math.ceil(totalCount / cols));
-        const hfs = Math.max(10.5, Math.min(14, Math.round((availH / 65) * 10) / 10));
-        const hpy = 6;
-        const headH = Math.ceil(hfs * 1.32 + hpy * 2 + 2);
-        const targetRowH = Math.max(20, (availH - headH - 4) / targetRows);
+    const targetRows = Math.max(1, Math.ceil(totalCount / cols));
 
-        let py = Math.max(4, Math.min(9, Math.floor((targetRowH * 0.28) * 2) / 2));
-        let fs = Math.floor(((targetRowH - py * 2 - 1) / 1.48) * 10) / 10;
+    if (compactMode) {
+        const subtitleH = hasSubtitle ? 42 : 0;
+        const hfs = Math.max(10, Math.min(13, Math.round((availH / 72) * 10) / 10));
+        const hpy = 4;
+        const headH = Math.ceil(hfs * 1.25 + hpy * 2 + 2);
+        const usableH = Math.max(180, availH - subtitleH - headH - 14);
+        const targetRowH = Math.max(16, usableH / targetRows);
 
-        const maxSafeFs = Math.floor(((targetRowH - py * 2 - 1) / (1.48 * 1.08)) * 10) / 10;
-        fs = Math.max(10.5, Math.min(19, fs, maxSafeFs));
+        let py = Math.max(2, Math.min(6, Math.floor((targetRowH * 0.22) * 2) / 2));
+        let fs = Math.floor(((targetRowH - py * 2 - 1) / 1.32) * 10) / 10;
+        const maxSafeFs = Math.floor(((targetRowH - py * 2 - 1) / (1.32 * 1.08)) * 10) / 10;
+        fs = Math.max(9.5, Math.min(18, fs, maxSafeFs));
 
         return { fs, py, hfs, hpy, maxRowsPerCol: targetRows };
     }
 
-    const fs = Math.min(20, Math.max(13.5, Math.round((availW / 95) * 10) / 10));
-    const py = Math.max(10, Math.round(fs * 0.62 * 10) / 10);
+    const fs = Math.min(20, Math.max(13, Math.round((availW / 95) * 10) / 10));
+    const py = Math.max(7, Math.round(fs * 0.45 * 10) / 10);
     const hfs = Math.max(11, Math.round(fs * 0.88 * 10) / 10);
-    const hpy = Math.max(8, Math.round(fs * 0.52 * 10) / 10);
+    const hpy = Math.max(6, Math.round(fs * 0.4 * 10) / 10);
 
-    const rowH = fs * 1.48 + py * 2 + 1;
-    const headH = hfs * 1.32 + hpy * 2 + 2;
+    const rowH = fs * 1.32 + py * 2 + 1;
+    const headH = hfs * 1.25 + hpy * 2 + 2;
     const fitRows = Math.max(1, Math.floor((Math.max(200, availH) - headH) / rowH));
-    const maxRowsPerCol = Math.max(fitRows, Math.ceil(totalCount / cols));
+    const maxRowsPerCol = Math.max(fitRows, targetRows);
 
     return { fs, py, hfs, hpy, maxRowsPerCol };
 }
@@ -948,7 +950,7 @@ function renderCurrentCategory() {
     // Összevont csapat kategória: bal = női, közép = nem igazolt, jobb = igazolt
     if (catMeta.type === 'teams_combined') {
         badge.innerText = 'CSAPATOK';
-        document.getElementById('boardTitle').innerText = 'CSAPATOK';
+        document.getElementById('boardTitle').innerText = 'CSAPATOK · NŐI / NEM IGAZOLT / IGAZOLT';
 
         container.classList.remove('compact-30');
         document.body.classList.remove('no-scroll-mode');
@@ -963,9 +965,9 @@ function renderCurrentCategory() {
 
         const cols = mobile ? 1 : 3;
         const fs = mobile ? (availW < 400 ? 12.5 : 14.5) : Math.min(21, Math.max(13.5, Math.round((availW / 120) * 10) / 10));
-        const py = mobile ? 13 : Math.max(12, Math.round(fs * 0.72 * 10) / 10);
+        const py = mobile ? 11 : Math.max(10, Math.round(fs * 0.6 * 10) / 10);
         const hfs = mobile ? (availW < 400 ? 10.5 : 12) : Math.max(11, Math.round(fs * 0.88 * 10) / 10);
-        const hpy = mobile ? 11 : Math.max(9, Math.round(fs * 0.56 * 10) / 10);
+        const hpy = mobile ? 9 : Math.max(8, Math.round(fs * 0.5 * 10) / 10);
 
         wrapper.style.setProperty('--cols', cols);
         wrapper.style.setProperty('--row-fs', `${fs}px`);
@@ -999,7 +1001,7 @@ function renderCurrentCategory() {
     // Összevont női kategória: bal = igazolt női, jobb = nem igazolt női
     if (catMeta.type === 'women_combined') {
         badge.innerText = 'NŐI EGYÉNI';
-        document.getElementById('boardTitle').innerText = 'NŐI EGYÉNI';
+        document.getElementById('boardTitle').innerText = 'NŐI EGYÉNI · IGAZOLT / NEM IGAZOLT';
 
         container.classList.remove('compact-30');
         document.body.classList.remove('no-scroll-mode');
@@ -1012,9 +1014,9 @@ function renderCurrentCategory() {
 
         const cols = mobile ? 1 : 2;
         const fs = mobile ? (availW < 400 ? 12.5 : 14.5) : Math.min(20, Math.max(13.5, Math.round((availW / 110) * 10) / 10));
-        const py = mobile ? 13 : Math.max(11, Math.round(fs * 0.65 * 10) / 10);
+        const py = mobile ? 11 : Math.max(9, Math.round(fs * 0.55 * 10) / 10);
         const hfs = mobile ? (availW < 400 ? 10.5 : 12) : Math.max(11, Math.round(fs * 0.88 * 10) / 10);
-        const hpy = mobile ? 11 : Math.max(8, Math.round(fs * 0.52 * 10) / 10);
+        const hpy = mobile ? 9 : Math.max(7, Math.round(fs * 0.45 * 10) / 10);
 
         wrapper.style.setProperty('--cols', cols);
         wrapper.style.setProperty('--row-fs', `${fs}px`);
@@ -1062,8 +1064,8 @@ function renderCurrentCategory() {
         document.body.classList.toggle('no-scroll-mode', compactPaged);
 
         const cols = mobile ? 1 : UNREG_MEN_COLS;
-        const availH = Math.max(240, window.innerHeight - headerH - 26);
-        const cfg = getFontAndRowsSettings(pageRows.length, availW, availH, cols, compactPaged);
+        const availH = Math.max(240, window.innerHeight - headerH - 22);
+        const cfg = getFontAndRowsSettings(pageRows.length, availW, availH, cols, compactPaged, true);
         const maxRowsPerCol = mobile ? pageRows.length : UNREG_MEN_ROWS_PER_COL;
         const columns = fillColumnsSequentially(pageRows, maxRowsPerCol, cols);
 
@@ -1100,14 +1102,18 @@ function renderCurrentCategory() {
 
     document.getElementById('boardTitle').innerText = (rawCat.title || catMeta.name || 'KARÁCSONY KUPA 2026.').toUpperCase();
 
-    container.classList.remove('compact-30');
-    document.body.classList.remove('no-scroll-mode');
-
     const ranked = isTeam ? rankTeamItems(rawCat) : rankIndivItems(rawCat);
-    const availH = Math.max(200, window.innerHeight - 90);
-
     const cols = getOptimalColumns(availW, false);
-    const cfg = getFontAndRowsSettings(ranked.length, availW, availH, cols, false);
+    const fitNoScroll = !mobile && cols > 1 && ranked.length > 18;
+
+    container.classList.toggle('compact-30', fitNoScroll);
+    document.body.classList.toggle('no-scroll-mode', fitNoScroll);
+
+    const availH = fitNoScroll
+        ? Math.max(240, window.innerHeight - headerH - 22)
+        : Math.max(200, window.innerHeight - 90);
+
+    const cfg = getFontAndRowsSettings(ranked.length, availW, availH, cols, fitNoScroll, false);
     const columns = fillColumnsSequentially(ranked, cfg.maxRowsPerCol, cols);
 
     wrapper.style.setProperty('--cols', cols);
