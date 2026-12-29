@@ -451,7 +451,7 @@
         <header>
             <div class="header-left">
                 <span class="status-dot" id="statusDot"></span>
-                <div class="header-box" id="dateDisplay">2026. december 20.</div>
+                <div class="header-box" id="dateDisplay">2026. december 29.</div>
             </div>
             <h1>KARÁCSONY KUPA 2026. – DÍJAZOTTAK</h1>
             <div class="header-right">
@@ -894,7 +894,7 @@ function renderAllCategories() {
         });
     }
 
-    const rawIndivEntries = [];
+    const bestPlayerByKey = new Map();
 
     for (const c of indivCategories) {
         const rawCat = indivData[c.id] || {};
@@ -920,26 +920,35 @@ function renderAllCategories() {
         }
 
         for (const p of rawItems.filter(Boolean)) {
-            rawIndivEntries.push({ player: p, genderOrder });
             const normalizedPlayer = {
                 ...p,
+                genderOrder,
                 totalNum: Number(p.total) || 0,
                 teliNum: Number(p.teli) || 0,
                 tarolNum: Number(p.tarol) || 0,
                 uresNum: Number(p.ures) || 0
             };
-            if (hasAnyResult([normalizedPlayer])) {
-                allIndivPlayers.push(normalizedPlayer);
+            if (!hasAnyResult([normalizedPlayer])) continue;
+
+            const key = normalizeName(p.name);
+            if (!key) continue;
+            const existing = bestPlayerByKey.get(key);
+            if (!existing || compareEntries(normalizedPlayer, existing) < 0) {
+                bestPlayerByKey.set(key, normalizedPlayer);
             }
         }
     }
 
-    // Az egyéniben dobogós (up.) játékosok kizárása az utánpótlás rangsorból, hogy a mögöttük lévők lépjenek előre
-    for (const { player: p, genderOrder } of rawIndivEntries) {
-        if (!hasUpTag(p.name)) continue;
-        if (indivPodiumBlockedNames.has(normalizeName(p.name))) continue;
-        if (genderOrder === 0) upGirlsPool.push(p);
-        else if (genderOrder === 1) upBoysPool.push(p);
+    for (const [key, bestPlayer] of bestPlayerByKey.entries()) {
+        allIndivPlayers.push(bestPlayer);
+
+        if (!hasUpTag(bestPlayer.name)) continue;
+        // Ha a játékos legjobb eredménye dobogós valamelyik egyéni kategóriában,
+        // az utánpótlás rangsorban egyáltalán ne szerepeljen (a gyengébb eredményével sem)
+        if (indivPodiumBlockedNames.has(key)) continue;
+
+        if (bestPlayer.genderOrder === 0) upGirlsPool.push(bestPlayer);
+        else if (bestPlayer.genderOrder === 1) upBoysPool.push(bestPlayer);
     }
 
     teamCats.sort((a, b) => a.genderOrder - b.genderOrder || a.title.localeCompare(b.title, 'hu'));
@@ -965,8 +974,7 @@ function renderAllCategories() {
         }
     }
 
-    const uniqueIndivPool = deduplicateBestEntries(allIndivPlayers);
-    const specialAwards = computeSpecialAwards(uniqueIndivPool, podiumBlockedNames);
+    const specialAwards = computeSpecialAwards(allIndivPlayers, podiumBlockedNames);
     if (specialAwards.some(a => a.winner !== null)) {
         bottomCats.push({ type: 'special', title: 'Különdíjak', awards: specialAwards });
     }
