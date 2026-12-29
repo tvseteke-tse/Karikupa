@@ -545,7 +545,18 @@ function cleanBoxTitle(title) {
 }
 
 function normalizeName(name) {
-    return String(name || '').trim().toLowerCase();
+    return String(name || '')
+        .trim()
+        .replace(/\s+/g, ' ')
+        .toLowerCase();
+}
+
+function canonicalPlayerKey(name) {
+    return String(name || '')
+        .replace(/\([^)]*\)/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .toLowerCase();
 }
 
 function computeTeamStats(team) {
@@ -631,7 +642,7 @@ function deduplicateBestEntries(items) {
     const bestByName = new Map();
 
     for (const item of items) {
-        const cleanKey = normalizeName(item.name);
+        const cleanKey = canonicalPlayerKey(item.name);
         if (!cleanKey) {
             bestByName.set(Symbol('empty'), item);
             continue;
@@ -681,7 +692,7 @@ function computeSpecialAwards(allIndivPlayers, podiumBlockedNames) {
     const usedAwardNames = new Set();
 
     const isEligible = (p) => {
-        const key = normalizeName(p.name);
+        const key = canonicalPlayerKey(p.name);
         if (!key) return false;
         if (podiumBlockedNames.has(key)) return false;
         if (usedAwardNames.has(key)) return false;
@@ -693,7 +704,7 @@ function computeSpecialAwards(allIndivPlayers, podiumBlockedNames) {
         if (eligible.length === 0) return null;
         eligible.sort(comparator);
         const winner = eligible[0];
-        usedAwardNames.add(normalizeName(winner.name));
+        usedAwardNames.add(canonicalPlayerKey(winner.name));
         return {
             name: winner.name || '-',
             team: winner.team || '-',
@@ -873,7 +884,7 @@ function renderAllCategories() {
             });
             for (const row of ranked.rows) {
                 if (row.rank <= 3 && row.totalNum > 0 && row.name) {
-                    podiumBlockedNames.add(normalizeName(row.name));
+                    podiumBlockedNames.add(canonicalPlayerKey(row.name));
                 }
             }
         }
@@ -912,7 +923,7 @@ function renderAllCategories() {
             });
             for (const row of ranked.rows) {
                 if (row.rank <= 3 && row.totalNum > 0 && row.name) {
-                    const key = normalizeName(row.name);
+                    const key = canonicalPlayerKey(row.name);
                     indivPodiumBlockedNames.add(key);
                     podiumBlockedNames.add(key);
                 }
@@ -930,7 +941,7 @@ function renderAllCategories() {
             };
             if (!hasAnyResult([normalizedPlayer])) continue;
 
-            const key = normalizeName(p.name);
+            const key = canonicalPlayerKey(p.name);
             if (!key) continue;
             const existing = bestPlayerByKey.get(key);
             if (!existing || compareEntries(normalizedPlayer, existing) < 0) {
@@ -943,7 +954,7 @@ function renderAllCategories() {
         allIndivPlayers.push(bestPlayer);
 
         if (!hasUpTag(bestPlayer.name)) continue;
-        // Ha a játékos legjobb eredménye dobogós valamelyik egyéni kategóriában,
+        // Ha a játékos dobogós valamelyik egyéni kategóriában,
         // az utánpótlás rangsorban egyáltalán ne szerepeljen (a gyengébb eredményével sem)
         if (indivPodiumBlockedNames.has(key)) continue;
 
@@ -959,7 +970,7 @@ function renderAllCategories() {
         bottomCats.push({ type: 'up', title: 'Utánpótlás Leány', rows: upGirlsRanked.rows });
         for (const row of upGirlsRanked.rows) {
             if (row.rank <= 3 && row.totalNum > 0 && row.name) {
-                podiumBlockedNames.add(normalizeName(row.name));
+                podiumBlockedNames.add(canonicalPlayerKey(row.name));
             }
         }
     }
@@ -969,7 +980,7 @@ function renderAllCategories() {
         bottomCats.push({ type: 'up', title: 'Utánpótlás Fiú', rows: upBoysRanked.rows });
         for (const row of upBoysRanked.rows) {
             if (row.rank <= 3 && row.totalNum > 0 && row.name) {
-                podiumBlockedNames.add(normalizeName(row.name));
+                podiumBlockedNames.add(canonicalPlayerKey(row.name));
             }
         }
     }
