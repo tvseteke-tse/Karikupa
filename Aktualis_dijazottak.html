@@ -22,7 +22,6 @@
         width: 100vw;
         height: 100dvh;
         display: flex;
-        padding: var(--outer-pad, 0px);
     }
 
     .board-container {
@@ -64,8 +63,7 @@
         padding: 0 4px;
     }
 
-    .header-left,
-    .header-right {
+    .header-left {
         display: flex;
         align-items: center;
         gap: clamp(6px, 0.8vw, 12px);
@@ -148,6 +146,13 @@
 
     h1::after {
         background: linear-gradient(270deg, transparent, #ffd700 55%, #ffff66 100%);
+    }
+
+    .header-right {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        flex-shrink: 0;
     }
 
     .clock-box {
@@ -345,7 +350,7 @@
     th {
         color: #9ec5ff;
         border-bottom: 1px solid #0044aa;
-        padding: 3px 4px;
+        padding: 4px 4px;
         font-size: var(--th-fs);
         text-align: center;
         white-space: nowrap;
@@ -353,7 +358,7 @@
     }
 
     td {
-        padding: 3px 4px;
+        padding: 4px 4px;
         text-align: center;
         border-bottom: 1px solid rgba(0, 68, 170, 0.35);
         font-size: var(--td-fs);
@@ -365,10 +370,12 @@
 
     tr:last-child td { border-bottom: none; }
 
+    /* Csapat oszlopok (# | Csapat | Össz.) */
     .t-col-rank  { width: 13%; }
     .t-col-team  { width: 63%; }
     .t-col-total { width: 24%; }
 
+    /* Egyéni oszlopok (# | Név | Csapat | Össz.) */
     .i-col-rank  { width: 10%; }
     .i-col-name  { width: 39%; }
     .i-col-team  { width: 32%; }
@@ -399,6 +406,7 @@
     .color-yellow { color: #ffff00 !important; text-shadow: 0 0 6px rgba(255, 255, 0, 0.4); }
     .color-red    { color: #ff3333 !important; text-shadow: 0 0 6px rgba(255, 51, 51, 0.4); }
 
+    /* Érmés kiemelések (arany, ezüst, bronz) */
     tr.medal-1 { background: linear-gradient(90deg, rgba(255, 215, 0, 0.34) 0%, rgba(255, 215, 0, 0.11) 65%, rgba(0, 68, 170, 0.22) 100%); }
     tr.medal-1 td:first-child { border-left: 5px solid #ffd700; }
     tr.medal-1 .rank-col { color: #ffd700; text-shadow: 0 0 8px rgba(255, 215, 0, 0.65); }
@@ -469,7 +477,7 @@
         <header id="boardHeader">
             <div class="header-left">
                 <span class="status-dot" id="statusDot"></span>
-                <div class="header-box" id="dateDisplay">2026. december 31.</div>
+                <div class="header-box" id="dateDisplay">2026. december 29.</div>
             </div>
             <h1 id="mainTitle">KARÁCSONY KUPA 2026. – DÍJAZOTTAK</h1>
             <div class="header-right">
@@ -516,8 +524,11 @@ function updateClockAndDate() {
     const days = [
         'Vasárnap', 'Hétfő', 'Kedd', 'Szerda', 'Csütörtök', 'Péntek', 'Szombat'
     ];
-    document.getElementById('dateDisplay').innerText =
-        `${now.getFullYear()}. ${months[now.getMonth()]} ${now.getDate()}. · ${days[now.getDay()]}`;
+    const year = now.getFullYear();
+    const month = months[now.getMonth()];
+    const day = now.getDate();
+    const dayName = days[now.getDay()];
+    document.getElementById('dateDisplay').innerText = `${year}. ${month} ${day}. · ${dayName}`;
 }
 setInterval(updateClockAndDate, 1000);
 updateClockAndDate();
@@ -529,11 +540,14 @@ db.ref('.info/connected').on('value', (snap) => {
 function extractCategories(val) {
     if (!val) return { list: [], data: {} };
     const data = val.data || {};
-    const list = Array.isArray(val.categories)
-        ? val.categories.filter(Boolean)
-        : (val.categories && typeof val.categories === 'object'
-            ? Object.values(val.categories).filter(Boolean)
-            : Object.keys(data).map(id => ({ id, name: data[id].title || id })));
+    let list = [];
+    if (Array.isArray(val.categories)) {
+        list = val.categories.filter(Boolean);
+    } else if (val.categories && typeof val.categories === 'object') {
+        list = Object.values(val.categories).filter(Boolean);
+    } else {
+        list = Object.keys(data).map(id => ({ id, name: data[id].title || id }));
+    }
     return { list, data };
 }
 
@@ -551,26 +565,31 @@ function renderDbError(path, err) {
     requestAnimationFrame(applyDynamicLayout);
 }
 
-function attachFirebaseListeners() {
-    db.ref('karikupa_csapat').on('value', (snapshot) => {
-        const parsed = extractCategories(snapshot.val());
-        teamCategories = parsed.list;
-        teamData = parsed.data;
-        renderAllCategories();
-    }, (err) => renderDbError('karikupa_csapat', err));
+db.ref('karikupa_csapat').on('value', (snapshot) => {
+    const parsed = extractCategories(snapshot.val());
+    teamCategories = parsed.list;
+    teamData = parsed.data;
+    renderAllCategories();
+}, (err) => renderDbError('karikupa_csapat', err));
 
-    db.ref('karikupa_egyeni').on('value', (snapshot) => {
-        const parsed = extractCategories(snapshot.val());
-        indivCategories = parsed.list;
-        indivData = parsed.data;
-        renderAllCategories();
-    }, (err) => renderDbError('karikupa_egyeni', err));
-}
+db.ref('karikupa_egyeni').on('value', (snapshot) => {
+    const parsed = extractCategories(snapshot.val());
+    indivCategories = parsed.list;
+    indivData = parsed.data;
+    renderAllCategories();
+}, (err) => renderDbError('karikupa_egyeni', err));
 
 function cleanBoxTitle(title) {
     return String(title || '')
         .replace(/^karácsony\s*kupa\s*2026\.?\s*[-–—]\s*/i, '')
         .trim() || String(title || '');
+}
+
+function normalizeName(name) {
+    return String(name || '')
+        .trim()
+        .replace(/\s+/g, ' ')
+        .toLowerCase();
 }
 
 function canonicalPlayerKey(name) {
@@ -662,4 +681,456 @@ function compareEntries(a, b) {
 
 function deduplicateBestEntries(items) {
     const bestByName = new Map();
-    for (const item of
+
+    for (const item of items) {
+        const cleanKey = canonicalPlayerKey(item.name);
+        if (!cleanKey) {
+            bestByName.set(Symbol('empty'), item);
+            continue;
+        }
+        const existing = bestByName.get(cleanKey);
+        if (!existing || compareEntries(item, existing) < 0) {
+            bestByName.set(cleanKey, item);
+        }
+    }
+
+    return Array.from(bestByName.values());
+}
+
+function rankTop3(rawItems, isTeam) {
+    const normalized = (rawItems || []).filter(Boolean).map(item => {
+        if (isTeam) return { ...item, ...computeTeamStats(item) };
+        return {
+            ...item,
+            totalNum: Number(item.total) || 0,
+            teliNum: Number(item.teli) || 0,
+            tarolNum: Number(item.tarol) || 0,
+            uresNum: Number(item.ures) || 0
+        };
+    });
+
+    const uniqueBest = deduplicateBestEntries(normalized);
+    const sorted = uniqueBest.sort(compareEntries);
+
+    let currentRank = 1;
+    const rankedTop3 = sorted.slice(0, 3).map((item, index) => {
+        if (index > 0) {
+            const prev = sorted[index - 1];
+            if (item.totalNum !== prev.totalNum || item.tarolNum !== prev.tarolNum || item.uresNum !== prev.uresNum) {
+                currentRank = index + 1;
+            }
+        }
+        return { ...item, rank: currentRank };
+    });
+
+    return {
+        hasResults: hasAnyResult(uniqueBest),
+        rows: rankedTop3
+    };
+}
+
+function computeSpecialAwards(allIndivPlayers, podiumBlockedNames) {
+    const usedAwardNames = new Set();
+
+    const isEligible = (p) => {
+        const key = canonicalPlayerKey(p.name);
+        if (!key) return false;
+        if (podiumBlockedNames.has(key)) return false;
+        if (usedAwardNames.has(key)) return false;
+        return true;
+    };
+
+    const pickWinner = (candidates, comparator, scoreLabelFn) => {
+        const eligible = candidates.filter(isEligible);
+        if (eligible.length === 0) return null;
+        eligible.sort(comparator);
+        const winner = eligible[0];
+        usedAwardNames.add(canonicalPlayerKey(winner.name));
+        return {
+            name: winner.name || '-',
+            team: winner.team || '-',
+            scoreText: scoreLabelFn(winner),
+            subText: `${winner.team || '-'} · Össz: ${winner.totalNum} fa`
+        };
+    };
+
+    // 1. prioritás: Legjobb Kécskei
+    const bestKecskes = pickWinner(
+        allIndivPlayers.filter(p => String(p.team || '').toLowerCase().includes('ttse') && p.totalNum > 0),
+        compareEntries,
+        (p) => `${p.totalNum} fa`
+    );
+
+    // 2. prioritás: Legjobb teliző
+    const bestTeli = pickWinner(
+        allIndivPlayers.filter(p => p.teliNum > 0),
+        (a, b) => {
+            if (b.teliNum !== a.teliNum) return b.teliNum - a.teliNum;
+            if (b.tarolNum !== a.tarolNum) return b.tarolNum - a.tarolNum;
+            if (b.totalNum !== a.totalNum) return b.totalNum - a.totalNum;
+            return a.uresNum - b.uresNum;
+        },
+        (p) => `${p.teliNum} fa`
+    );
+
+    // 3. prioritás: Legjobb taroló
+    const bestTarol = pickWinner(
+        allIndivPlayers.filter(p => p.tarolNum > 0),
+        (a, b) => {
+            if (b.tarolNum !== a.tarolNum) return b.tarolNum - a.tarolNum;
+            if (b.teliNum !== a.teliNum) return b.teliNum - a.teliNum;
+            if (b.totalNum !== a.totalNum) return b.totalNum - a.totalNum;
+            return a.uresNum - b.uresNum;
+        },
+        (p) => `${p.tarolNum} fa`
+    );
+
+    return [
+        { labelLines: ['LEGJOBB', 'TELIZŐ'], winner: bestTeli },
+        { labelLines: ['LEGJOBB', 'TAROLÓ'], winner: bestTarol },
+        { labelLines: ['LEGJOBB', 'KÉCSKEI'], winner: bestKecskes }
+    ];
+}
+
+function fitCells(selector, baseFs, cssVarName, minRatio = 0.58) {
+    const cells = document.querySelectorAll(selector);
+    const minFs = Math.max(9.5, baseFs * minRatio);
+
+    cells.forEach(cell => {
+        cell.style.removeProperty(cssVarName);
+        cell.style.fontSize = `${baseFs}px`;
+        if (cell.clientWidth <= 0) return;
+
+        let currentFs = baseFs;
+        while (cell.scrollWidth > cell.clientWidth && currentFs > minFs) {
+            currentFs = Math.max(minFs, +(currentFs - 0.5).toFixed(1));
+            cell.style.fontSize = `${currentFs}px`;
+        }
+        cell.style.setProperty(cssVarName, `${currentFs}px`);
+    });
+}
+
+function applyDynamicLayout() {
+    const container = document.getElementById('boardContainer');
+    const h1 = document.getElementById('mainTitle');
+    if (!container || !h1) return;
+
+    const w = container.clientWidth;
+    const h = container.clientHeight;
+    if (w <= 0 || h <= 0) return;
+
+    const isCompact = w < 1020 || h < 560;
+    container.classList.toggle('compact-layout', isCompact);
+
+    const padY = Math.max(6, Math.min(24, Math.round(h * 0.015)));
+    const padX = Math.max(8, Math.min(28, Math.round(w * 0.012)));
+    const gap = Math.max(5, Math.min(18, Math.round(Math.min(w, h) * 0.011)));
+    const headerH = isCompact ? 46 : Math.max(44, Math.min(92, Math.round(h * 0.068)));
+
+    container.style.setProperty('--pad-y', `${padY}px`);
+    container.style.setProperty('--pad-x', `${padX}px`);
+    container.style.setProperty('--gap', `${gap}px`);
+    container.style.setProperty('--header-h', `${headerH}px`);
+
+    const rowsFactor = activeRowsCount === 1 ? 1.32 : activeRowsCount === 2 ? 1.12 : 1.0;
+    const usableRowHeight = Math.max(120, (h - headerH - gap * Math.max(1, activeRowsCount)) / Math.max(1, activeRowsCount));
+    const tdFs = Math.max(11, Math.min(40, +(usableRowHeight * 0.115 * rowsFactor).toFixed(1)));
+    const thFs = Math.max(9.5, +(tdFs * 0.62).toFixed(1));
+    const boxTitleFs = Math.max(11, Math.min(32, +(headerH * 0.30).toFixed(1)));
+
+    container.style.setProperty('--td-fs', `${tdFs}px`);
+    container.style.setProperty('--th-fs', `${thFs}px`);
+    container.style.setProperty('--box-title-fs', `${boxTitleFs}px`);
+    container.style.setProperty('--award-label-fs', `${Math.max(9.5, +(tdFs * 0.50).toFixed(1))}px`);
+    container.style.setProperty('--award-winner-fs', `${Math.max(12, +(tdFs * 0.85).toFixed(1))}px`);
+    container.style.setProperty('--award-score-fs', `${Math.max(11.5, +(tdFs * 0.82).toFixed(1))}px`);
+    container.style.setProperty('--award-sub-fs', `${Math.max(9, +(tdFs * 0.48).toFixed(1))}px`);
+
+    const baseH1 = Math.max(18, Math.min(54, Math.round(Math.min(w * 0.026, headerH * 0.66))));
+    h1.classList.toggle('no-lines', w < 1480);
+    h1.style.setProperty('--h1-ls', w < 1280 ? '0.05em' : '0.12em');
+
+    let currentH1 = baseH1;
+    h1.style.setProperty('--h1-fs', `${currentH1}px`);
+    if (!isCompact) {
+        while (h1.scrollWidth > h1.clientWidth && currentH1 > 14) {
+            currentH1 = Math.max(14, +(currentH1 - 1).toFixed(1));
+            h1.style.setProperty('--h1-fs', `${currentH1}px`);
+        }
+    } else {
+        h1.style.setProperty('--h1-fs', `${Math.max(15, Math.min(28, Math.round(w * 0.042)))}px`);
+    }
+
+    fitCells('.name-col', tdFs, '--name-fs', 0.58);
+    fitCells('.team-col', tdFs, '--team-fs', 0.58);
+    fitCells('.indiv-team-col', +(tdFs * 0.92).toFixed(1), '--team-fs', 0.60);
+}
+
+function buildCategoryBoxHTML(cat) {
+    const displayTitle = cleanBoxTitle(cat.title);
+
+    if (cat.type === 'special') {
+        const rowsHTML = cat.awards.map(award => {
+            const labelHTML = award.labelLines.map(line => `<span>${line}</span>`).join('');
+            if (!award.winner) {
+                return `
+                    <div class="award-row">
+                        <div class="award-label">${labelHTML}</div>
+                        <div class="award-empty">Még nincs jogosult jelölt</div>
+                    </div>
+                `;
+            }
+            return `
+                <div class="award-row">
+                    <div class="award-label">${labelHTML}</div>
+                    <div class="award-name-col">
+                        <span class="award-winner" title="${award.winner.name}">${award.winner.name}</span>
+                        <span class="award-sub" title="${award.winner.subText}">${award.winner.subText}</span>
+                    </div>
+                    <div class="award-score">${award.winner.scoreText}</div>
+                </div>
+            `;
+        }).join('');
+
+        return `
+            <section class="category-box special-awards-box">
+                <div class="box-header">
+                    <h2 class="box-title" title="${displayTitle}">${displayTitle}</h2>
+                    <span class="box-badge special">KÜLÖNDÍJ</span>
+                </div>
+                <div class="awards-list">${rowsHTML}</div>
+            </section>
+        `;
+    }
+
+    const isTeam = cat.type === 'team';
+    const badgeClass = isTeam ? 'team' : (cat.type === 'up' ? 'up' : 'indiv');
+    const badgeText = isTeam ? 'CSAPAT' : (cat.type === 'up' ? 'UTÁNPÓTLÁS' : 'EGYÉNI');
+
+    const rowsHTML = isTeam
+        ? (cat.rows.length > 0
+            ? cat.rows.map(team => `
+                <tr class="${getMedalClass(team.rank, team.totalNum)}">
+                    <td class="rank-col">${team.rank}.</td>
+                    <td class="team-col">${team.name || '-'}</td>
+                    <td class="total-col ${getTeamTotalColorClass(team.totalNum)}">${team.totalNum}</td>
+                </tr>
+            `).join('')
+            : `<tr><td colspan="3" class="award-empty">Még nincs eredmény</td></tr>`)
+        : cat.rows.map(player => `
+            <tr class="${getMedalClass(player.rank, player.totalNum)}">
+                <td class="rank-col">${player.rank}.</td>
+                <td class="name-col">${player.name || '-'}</td>
+                <td class="indiv-team-col">${player.team || '-'}</td>
+                <td class="total-col ${getIndivTotalColorClass(player.totalNum)}">${player.totalNum}</td>
+            </tr>
+        `).join('');
+
+    const colgroup = isTeam
+        ? `<colgroup><col class="t-col-rank"><col class="t-col-team"><col class="t-col-total"></colgroup>`
+        : `<colgroup><col class="i-col-rank"><col class="i-col-name"><col class="i-col-team"><col class="i-col-total"></colgroup>`;
+
+    const thead = isTeam
+        ? `<tr><th class="rank-col">#</th><th class="team-col">Csapat</th><th class="total-col">Össz.</th></tr>`
+        : `<tr><th class="rank-col">#</th><th class="name-col">Név</th><th class="indiv-team-col">Csapat</th><th class="total-col">Össz.</th></tr>`;
+
+    return `
+        <section class="category-box">
+            <div class="box-header">
+                <h2 class="box-title" title="${displayTitle}">${displayTitle}</h2>
+                <span class="box-badge ${badgeClass}">${badgeText}</span>
+            </div>
+            <div class="box-table-wrap">
+                <table>
+                    ${colgroup}
+                    <thead>${thead}</thead>
+                    <tbody>${rowsHTML}</tbody>
+                </table>
+            </div>
+        </section>
+    `;
+}
+
+function renderAllCategories() {
+    const teamCats = [];
+    const indivCats = [];
+    const bottomCats = [];
+
+    const upGirlsPool = [];
+    const upBoysPool = [];
+    const allIndivPlayers = [];
+    const indivPodiumBlockedNames = new Set();
+    const podiumBlockedNames = new Set();
+
+    let hasWomenTeamBox = false;
+
+    for (const c of teamCategories) {
+        const rawCat = teamData[c.id] || {};
+        const title = rawCat.title || c.name || c.id;
+        const womenTeam = isWomenTeamCategory(title);
+        const rawItems = Array.isArray(rawCat.teams) ? rawCat.teams : (rawCat.teams ? Object.values(rawCat.teams) : []);
+        const ranked = rankTop3(rawItems, true);
+
+        if (ranked.hasResults || womenTeam) {
+            if (womenTeam) hasWomenTeamBox = true;
+            teamCats.push({
+                type: 'team',
+                title,
+                genderOrder: detectGenderOrder(title),
+                rows: ranked.rows
+            });
+            for (const row of ranked.rows) {
+                if (row.rank <= 3 && row.totalNum > 0 && row.name) {
+                    podiumBlockedNames.add(canonicalPlayerKey(row.name));
+                }
+            }
+        }
+    }
+
+    if (!hasWomenTeamBox && (teamCategories.length > 0 || Object.keys(teamData).length > 0)) {
+        const fallbackEntry = Object.entries(teamData).find(([id, cat]) => isWomenTeamCategory((cat && cat.title) || id));
+        const fallbackTitle = fallbackEntry ? ((fallbackEntry[1] && fallbackEntry[1].title) || fallbackEntry[0]) : 'Női csapat';
+        const fallbackItems = fallbackEntry && fallbackEntry[1]
+            ? (Array.isArray(fallbackEntry[1].teams) ? fallbackEntry[1].teams : (fallbackEntry[1].teams ? Object.values(fallbackEntry[1].teams) : []))
+            : [];
+        const rankedFallback = rankTop3(fallbackItems, true);
+        teamCats.push({
+            type: 'team',
+            title: fallbackTitle,
+            genderOrder: 0,
+            rows: rankedFallback.rows
+        });
+    }
+
+    const bestPlayerByKey = new Map();
+
+    for (const c of indivCategories) {
+        const rawCat = indivData[c.id] || {};
+        const title = rawCat.title || c.name || c.id;
+        const genderOrder = detectGenderOrder(title);
+        const rawItems = Array.isArray(rawCat.players) ? rawCat.players : (rawCat.players ? Object.values(rawCat.players) : []);
+
+        const ranked = rankTop3(rawItems, false);
+        if (ranked.hasResults) {
+            indivCats.push({
+                type: 'indiv',
+                title,
+                genderOrder,
+                rows: ranked.rows
+            });
+            for (const row of ranked.rows) {
+                if (row.rank <= 3 && row.totalNum > 0 && row.name) {
+                    const key = canonicalPlayerKey(row.name);
+                    indivPodiumBlockedNames.add(key);
+                    podiumBlockedNames.add(key);
+                }
+            }
+        }
+
+        for (const p of rawItems.filter(Boolean)) {
+            const normalizedPlayer = {
+                ...p,
+                genderOrder,
+                totalNum: Number(p.total) || 0,
+                teliNum: Number(p.teli) || 0,
+                tarolNum: Number(p.tarol) || 0,
+                uresNum: Number(p.ures) || 0
+            };
+            if (!hasAnyResult([normalizedPlayer])) continue;
+
+            const key = canonicalPlayerKey(p.name);
+            if (!key) continue;
+            const existing = bestPlayerByKey.get(key);
+            if (!existing || compareEntries(normalizedPlayer, existing) < 0) {
+                bestPlayerByKey.set(key, normalizedPlayer);
+            }
+        }
+    }
+
+    for (const [key, bestPlayer] of bestPlayerByKey.entries()) {
+        allIndivPlayers.push(bestPlayer);
+
+        if (!hasUpTag(bestPlayer.name)) continue;
+        // Ha a játékos dobogós valamelyik egyéni kategóriában,
+        // az utánpótlás rangsorban egyáltalán ne szerepeljen (a gyengébb eredményével sem)
+        if (indivPodiumBlockedNames.has(key)) continue;
+
+        if (bestPlayer.genderOrder === 0) upGirlsPool.push(bestPlayer);
+        else if (bestPlayer.genderOrder === 1) upBoysPool.push(bestPlayer);
+    }
+
+    teamCats.sort((a, b) => a.genderOrder - b.genderOrder || a.title.localeCompare(b.title, 'hu'));
+    indivCats.sort((a, b) => a.genderOrder - b.genderOrder || a.title.localeCompare(b.title, 'hu'));
+
+    const upGirlsRanked = rankTop3(upGirlsPool, false);
+    if (upGirlsRanked.hasResults) {
+        bottomCats.push({ type: 'up', title: 'Utánpótlás Leány', rows: upGirlsRanked.rows });
+        for (const row of upGirlsRanked.rows) {
+            if (row.rank <= 3 && row.totalNum > 0 && row.name) {
+                podiumBlockedNames.add(canonicalPlayerKey(row.name));
+            }
+        }
+    }
+
+    const upBoysRanked = rankTop3(upBoysPool, false);
+    if (upBoysRanked.hasResults) {
+        bottomCats.push({ type: 'up', title: 'Utánpótlás Fiú', rows: upBoysRanked.rows });
+        for (const row of upBoysRanked.rows) {
+            if (row.rank <= 3 && row.totalNum > 0 && row.name) {
+                podiumBlockedNames.add(canonicalPlayerKey(row.name));
+            }
+        }
+    }
+
+    const specialAwards = computeSpecialAwards(allIndivPlayers, podiumBlockedNames);
+    if (specialAwards.some(a => a.winner !== null)) {
+        bottomCats.push({ type: 'special', title: 'Különdíjak', awards: specialAwards });
+    }
+
+    const totalActiveCount = teamCats.length + indivCats.length + bottomCats.length;
+
+    const teamRow = document.getElementById('teamRow');
+    const indivRow = document.getElementById('indivRow');
+    const bottomRow = document.getElementById('bottomRow');
+
+    if (totalActiveCount === 0) {
+        activeRowsCount = 1;
+        teamRow.classList.remove('hidden-row');
+        teamRow.style.gridTemplateColumns = '1fr';
+        teamRow.innerHTML = `
+            <div class="category-box empty-board-box">
+                <h2 class="box-title">Még egyetlen kategóriában sincs rögzített eredmény</h2>
+            </div>
+        `;
+        indivRow.classList.add('hidden-row');
+        bottomRow.classList.add('hidden-row');
+        requestAnimationFrame(applyDynamicLayout);
+        return;
+    }
+
+    const toggleRow = (rowEl, cats, templateCol) => {
+        if (cats.length > 0) {
+            rowEl.classList.remove('hidden-row');
+            rowEl.style.gridTemplateColumns = cats.map(() => templateCol).join(' ');
+            rowEl.innerHTML = cats.map(buildCategoryBoxHTML).join('');
+        } else {
+            rowEl.classList.add('hidden-row');
+            rowEl.innerHTML = '';
+        }
+    };
+
+    toggleRow(teamRow, teamCats, 'minmax(0, 0.78fr)');
+    toggleRow(indivRow, indivCats, 'minmax(0, 1.22fr)');
+    toggleRow(bottomRow, bottomCats, 'minmax(0, 1fr)');
+
+    activeRowsCount = Math.max(1, [teamCats.length, indivCats.length, bottomCats.length].filter(n => n > 0).length);
+
+    requestAnimationFrame(applyDynamicLayout);
+}
+
+const resizeObserver = new ResizeObserver(() => requestAnimationFrame(applyDynamicLayout));
+resizeObserver.observe(document.getElementById('boardContainer'));
+window.addEventListener('resize', () => requestAnimationFrame(applyDynamicLayout));
+</script>
+</body>
+</html>
