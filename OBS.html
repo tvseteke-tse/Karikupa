@@ -73,7 +73,7 @@
     padding: 0 12px;
     width: max-content;
     will-change: transform;
-    animation: scrollTicker var(--ticker-duration, 38s) linear infinite;
+    animation: scrollTicker var(--ticker-duration, 90s) linear infinite;
   }
 
   .ticker-track.paused {
@@ -269,10 +269,16 @@ function renderTicker() {
   const html = items.map(renderCardHTML).join('');
   track.innerHTML = html + html;
 
-  const durationSec = Math.max(18, Math.round(items.length * 3.2));
-  track.style.setProperty('--ticker-duration', `${durationSec}s`);
-  meta.textContent = `${items.length} tétel · ${durationSec}s ciklus`;
+  requestAnimationFrame(() => {
+    const halfWidthPx = track.scrollWidth / 2;
+    const speedPxPerSec = 42; // lassú, jól olvasható TV-s tempó
+    const durationSec = Math.max(45, Math.round(halfWidthPx / speedPxPerSec));
+    track.style.setProperty('--ticker-duration', `${durationSec}s`);
+    meta.textContent = `${items.length} tétel · ${durationSec}s ciklus`;
+  });
 }
+
+window.addEventListener('resize', renderTicker);
 
 db.ref('karikupa_csapat').on('value', (s) => {
   teamState = extractCategories(s.val());
