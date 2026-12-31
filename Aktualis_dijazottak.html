@@ -423,10 +423,39 @@
     .board-container.compact-layout h1 {
         order: -1;
         flex: 1 1 100%;
+        white-space: normal;
+        overflow: visible;
+        text-overflow: clip;
     }
     .board-container.compact-layout .tier-row {
         grid-template-columns: 1fr !important;
         flex: 0 0 auto;
+    }
+
+    @media (max-width: 768px) {
+        .board-container header {
+            flex-wrap: wrap;
+            height: auto;
+            gap: 6px;
+        }
+        .board-container h1 {
+            order: -1;
+            flex: 1 1 100%;
+            white-space: normal;
+            overflow: visible;
+            text-overflow: clip;
+            font-size: clamp(0.95rem, 4.2vw, 1.35rem);
+            letter-spacing: 0.04em;
+        }
+        .board-container .header-box {
+            height: 32px;
+            font-size: 0.78rem;
+            padding: 0 8px;
+        }
+        .board-container .clock-box {
+            min-width: 64px;
+            font-size: 0.9rem;
+        }
     }
 </style>
 
@@ -508,19 +537,35 @@ function extractCategories(val) {
     return { list, data };
 }
 
-db.ref('karikupa_csapat').on('value', (snapshot) => {
-    const parsed = extractCategories(snapshot.val());
-    teamCategories = parsed.list;
-    teamData = parsed.data;
-    renderAllCategories();
-});
+function renderDbError(path, err) {
+    console.error('Firebase hiba (' + path + '):', err);
+    const teamRow = document.getElementById('teamRow');
+    const indivRow = document.getElementById('indivRow');
+    const bottomRow = document.getElementById('bottomRow');
+    activeRowsCount = 1;
+    teamRow.classList.remove('hidden-row');
+    teamRow.style.gridTemplateColumns = '1fr';
+    teamRow.innerHTML = `<div class="category-box empty-board-box"><h2 class="box-title">Adatbázis hiba: ${err && (err.code || err.message) ? (err.code || err.message) : 'ismeretlen'}</h2></div>`;
+    indivRow.classList.add('hidden-row');
+    bottomRow.classList.add('hidden-row');
+    requestAnimationFrame(applyDynamicLayout);
+}
 
-db.ref('karikupa_egyeni').on('value', (snapshot) => {
-    const parsed = extractCategories(snapshot.val());
-    indivCategories = parsed.list;
-    indivData = parsed.data;
-    renderAllCategories();
-});
+function attachFirebaseListeners() {
+    db.ref('karikupa_csapat').on('value', (snapshot) => {
+        const parsed = extractCategories(snapshot.val());
+        teamCategories = parsed.list;
+        teamData = parsed.data;
+        renderAllCategories();
+    }, (err) => renderDbError('karikupa_csapat', err));
+
+    db.ref('karikupa_egyeni').on('value', (snapshot) => {
+        const parsed = extractCategories(snapshot.val());
+        indivCategories = parsed.list;
+        indivData = parsed.data;
+        renderAllCategories();
+    }, (err) => renderDbError('karikupa_egyeni', err));
+}
 
 function cleanBoxTitle(title) {
     return String(title || '')
@@ -617,52 +662,4 @@ function compareEntries(a, b) {
 
 function deduplicateBestEntries(items) {
     const bestByName = new Map();
-    for (const item of items) {
-        const cleanKey = canonicalPlayerKey(item.name);
-        if (!cleanKey) {
-            bestByName.set(Symbol('empty'), item);
-            continue;
-        }
-        const existing = bestByName.get(cleanKey);
-        if (!existing || compareEntries(item, existing) < 0) {
-            bestByName.set(cleanKey, item);
-        }
-    }
-    return Array.from(bestByName.values());
-}
-
-function rankTop3(rawItems, isTeam) {
-    const normalized = (rawItems || []).filter(Boolean).map(item => {
-        if (isTeam) return { ...item, ...computeTeamStats(item) };
-        return {
-            ...item,
-            totalNum: Number(item.total) || 0,
-            teliNum: Number(item.teli) || 0,
-            tarolNum: Number(item.tarol) || 0,
-            uresNum: Number(item.ures) || 0
-        };
-    });
-
-    const uniqueBest = deduplicateBestEntries(normalized);
-    const sorted = uniqueBest.sort(compareEntries);
-
-    let currentRank = 1;
-    const rankedTop3 = sorted.slice(0, 3).map((item, index) => {
-        if (index > 0) {
-            const prev = sorted[index - 1];
-            if (item.totalNum !== prev.totalNum || item.tarolNum !== prev.tarolNum || item.uresNum !== prev.uresNum) {
-                currentRank = index + 1;
-            }
-        }
-        return { ...item, rank: currentRank };
-    });
-
-    return { hasResults: hasAnyResult(uniqueBest), rows: rankedTop3 };
-}
-
-function computeSpecialAwards(allIndivPlayers, podiumBlockedNames) {
-    const usedAwardNames = new Set();
-
-    const isEligible = (p) => {
-        const key = canonicalPlayerKey(p.name);
-        if (!key || podiumBlockedNames.has(key) || usedAwardNames.has(key)) retur
+    for (const item of
