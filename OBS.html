@@ -21,35 +21,33 @@
     left: 18px;
     right: 18px;
     bottom: 10px;
-    height: 306px;
+    height: 282px;
     display: flex;
     flex-direction: column;
-    border-radius: 14px;
-    overflow: hidden;
-    background: linear-gradient(90deg, rgba(0, 18, 46, 0.96) 0%, rgba(0, 34, 84, 0.94) 50%, rgba(0, 18, 46, 0.96) 100%);
-    border: 1px solid rgba(255, 215, 0, 0.55);
-    box-shadow: 0 8px 26px rgba(0, 0, 0, 0.55);
+    background: transparent;
+    border: none;
+    box-shadow: none;
   }
 
   .ticker-top {
-    height: 54px;
+    height: 72px;
     padding: 0 24px;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: rgba(0, 12, 32, 0.72);
-    border-bottom: 1px solid rgba(43, 120, 228, 0.45);
+    background: transparent;
+    border: none;
     flex-shrink: 0;
   }
 
   .ticker-title {
     color: #ffd700;
-    font-size: 28px;
+    font-size: 36px;
     font-weight: 900;
     letter-spacing: 0.1em;
     text-transform: uppercase;
     text-align: center;
-    text-shadow: 0 0 14px rgba(255, 215, 0, 0.35);
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.85), 0 0 18px rgba(255, 215, 0, 0.35);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -79,13 +77,13 @@
   }
 
   .item-card {
-    height: 204px;
+    height: 184px;
     padding: 0 32px;
     border-radius: 12px;
     display: flex;
     align-items: center;
     gap: 24px;
-    background: rgba(0, 43, 102, 0.65);
+    background: rgba(0, 22, 56, 0.92);
     border: 1px solid rgba(158, 197, 255, 0.25);
     white-space: nowrap;
     flex-shrink: 0;
@@ -94,12 +92,12 @@
   .item-card.medal-1  { border-left: 8px solid #ffd700; background: rgba(255, 215, 0, 0.16); }
   .item-card.medal-2  { border-left: 8px solid #d8e2ec; background: rgba(216, 226, 236, 0.13); }
   .item-card.medal-3  { border-left: 8px solid #cd7f32; background: rgba(205, 127, 50, 0.15); }
-  .item-card.special  { border-left: 8px solid #ffd700; background: rgba(59, 45, 0, 0.42); border-color: rgba(255, 215, 0, 0.55); }
+  .item-card.special  { border-left: 8px solid #ffd700; background: rgba(59, 45, 0, 0.65); border-color: rgba(255, 215, 0, 0.55); }
 
   .rank {
     font-family: 'Courier New', monospace;
     font-weight: 900;
-    font-size: 46px;
+    font-size: 44px;
     color: #ffffff;
   }
   .medal-1 .rank { color: #ffd700; }
@@ -110,24 +108,24 @@
   .who {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 7px;
     line-height: 1.12;
   }
 
   .name {
-    font-size: 38px;
+    font-size: 36px;
     font-weight: 800;
     color: #ffff00;
   }
 
   .sub {
-    font-size: 22px;
+    font-size: 21px;
     color: #9ec5ff;
   }
 
   .score {
     font-family: 'Courier New', monospace;
-    font-size: 52px;
+    font-size: 48px;
     font-weight: 900;
     color: #00ff66;
     margin-left: 12px;
@@ -260,7 +258,6 @@ function buildAwardCards() {
   const indivPodiumBlocked = new Set();
   const podiumBlocked = new Set();
 
-  // 1. Csapat kategóriák dobogósai
   const teamCats = [];
   for (const c of teamState.list) {
     const rawCat = teamState.data[c.id] || {};
@@ -286,7 +283,6 @@ function buildAwardCards() {
     }
   }
 
-  // 2. Egyéni kategóriák dobogósai + játékosonkénti legjobb eredmény
   const indivCats = [];
   const bestPlayerByKey = new Map();
 
@@ -337,7 +333,6 @@ function buildAwardCards() {
     }
   }
 
-  // 3. Utánpótlás Leány / Fiú dobogósok (egyéni dobogósok kizárásával)
   const upGirls = [];
   const upBoys = [];
   for (const [key, p] of bestPlayerByKey.entries()) {
@@ -361,7 +356,6 @@ function buildAwardCards() {
     }
   }
 
-  // 4. Különdíjak (a már díjazottak kizárásával)
   const allPlayers = Array.from(bestPlayerByKey.values());
   const usedSpecial = new Set();
   const pickSpecial = (label, candidates, comparator, scoreFn) => {
