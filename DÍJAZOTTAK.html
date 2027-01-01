@@ -223,7 +223,7 @@
         border-radius: 7px;
         padding: 3px 9px;
         display: grid;
-        grid-template-columns: minmax(68px, 24%) minmax(0, 1fr) auto;
+        grid-template-columns: minmax(92px, 28%) minmax(0, 1fr) auto;
         align-items: center;
         gap: clamp(6px, 0.7vw, 10px);
         min-height: 0;
@@ -233,12 +233,12 @@
     .award-label {
         font-size: var(--award-label-fs);
         font-weight: 900;
-        line-height: 1.06;
+        line-height: 1.08;
         text-transform: uppercase;
-        letter-spacing: 0.4px;
+        letter-spacing: 0.2px;
         color: #ffd700;
         white-space: normal;
-        overflow: hidden;
+        overflow: visible;
         display: flex;
         flex-direction: column;
         justify-content: center;
@@ -367,7 +367,7 @@
     th {
         color: #9ec5ff;
         border-bottom: 1px solid #0044aa;
-        padding: 2px 4px;
+        padding: 2px 3px;
         font-size: var(--th-fs);
         text-align: center;
         white-space: nowrap;
@@ -375,7 +375,7 @@
     }
 
     td {
-        padding: 2px 5px;
+        padding: 2px 4px;
         text-align: center;
         vertical-align: middle;
         line-height: 1.04;
@@ -390,15 +390,15 @@
     tr:last-child td { border-bottom: none; }
 
     /* Csapat oszlopok (# | Csapat | Össz.) */
-    .t-col-rank  { width: 12%; }
-    .t-col-team  { width: 62%; }
-    .t-col-total { width: 26%; }
+    .t-col-rank  { width: 11%; }
+    .t-col-team  { width: 61%; }
+    .t-col-total { width: 28%; }
 
     /* Egyéni oszlopok (# | Név | Csapat | Össz.) */
     .i-col-rank  { width: 10%; }
-    .i-col-name  { width: 38%; }
-    .i-col-team  { width: 31%; }
-    .i-col-total { width: 21%; }
+    .i-col-name  { width: 35%; }
+    .i-col-team  { width: 30%; }
+    .i-col-total { width: 25%; }
 
     .rank-col { color: #ffffff; }
     .name-col,
@@ -430,7 +430,19 @@
         overflow: hidden;
         line-height: 1.05;
     }
-    .total-col { font-weight: 900; font-size: calc(var(--td-fs) * 0.96); }
+    .total-col {
+        font-weight: 900;
+        font-size: calc(var(--td-fs) * 0.86);
+        letter-spacing: -0.4px;
+        text-align: right;
+        padding-right: 3px;
+        overflow: visible;
+        text-overflow: clip;
+    }
+    th.total-col {
+        text-align: center;
+        letter-spacing: 0;
+    }
 
     .color-green  { color: #00ff66 !important; text-shadow: 0 0 6px rgba(0, 255, 102, 0.4); }
     .color-yellow { color: #ffff00 !important; text-shadow: 0 0 6px rgba(255, 255, 0, 0.4); }
@@ -864,7 +876,7 @@ function applyDynamicLayout() {
     container.style.setProperty('--td-fs', `${tdFs}px`);
     container.style.setProperty('--th-fs', `${thFs}px`);
     container.style.setProperty('--box-title-fs', `${boxTitleFs}px`);
-    container.style.setProperty('--award-label-fs', `${Math.max(9.5, +(tdFs * 0.50).toFixed(1))}px`);
+    container.style.setProperty('--award-label-fs', `${Math.max(9.5, +(tdFs * 0.48).toFixed(1))}px`);
     container.style.setProperty('--award-winner-fs', `${Math.max(11.5, +(tdFs * 0.84).toFixed(1))}px`);
     container.style.setProperty('--award-score-fs', `${Math.max(11, +(tdFs * 0.80).toFixed(1))}px`);
     container.style.setProperty('--award-sub-fs', `${Math.max(9, +(tdFs * 0.48).toFixed(1))}px`);
