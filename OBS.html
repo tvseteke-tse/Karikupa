@@ -2,7 +2,7 @@
 <html lang="hu">
 <head>
 <meta charset="UTF-8">
-<title>Karácsony Kupa – OBS Alsó Eredménysáv</title>
+<title>Aktuális Díjazottak</title>
 <style>
   * { box-sizing: border-box; }
   html, body {
@@ -39,7 +39,7 @@
     justify-content: space-between;
     background: rgba(0, 12, 32, 0.72);
     border-bottom: 1px solid rgba(43, 120, 228, 0.45);
-    font-size: 17px;
+    font-size: 18px;
     font-weight: 800;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -56,6 +56,7 @@
   .ticker-meta {
     color: #9ec5ff;
     font-family: 'Courier New', monospace;
+    font-size: 14px;
     white-space: nowrap;
   }
 
@@ -95,9 +96,10 @@
     flex-shrink: 0;
   }
 
-  .item-card.medal-1 { border-left: 8px solid #ffd700; background: rgba(255, 215, 0, 0.16); }
-  .item-card.medal-2 { border-left: 8px solid #d8e2ec; background: rgba(216, 226, 236, 0.13); }
-  .item-card.medal-3 { border-left: 8px solid #cd7f32; background: rgba(205, 127, 50, 0.15); }
+  .item-card.medal-1  { border-left: 8px solid #ffd700; background: rgba(255, 215, 0, 0.16); }
+  .item-card.medal-2  { border-left: 8px solid #d8e2ec; background: rgba(216, 226, 236, 0.13); }
+  .item-card.medal-3  { border-left: 8px solid #cd7f32; background: rgba(205, 127, 50, 0.15); }
+  .item-card.special  { border-left: 8px solid #ffd700; background: rgba(59, 45, 0, 0.42); border-color: rgba(255, 215, 0, 0.55); }
 
   .rank {
     font-family: 'Courier New', monospace;
@@ -108,6 +110,7 @@
   .medal-1 .rank { color: #ffd700; }
   .medal-2 .rank { color: #e6eef7; }
   .medal-3 .rank { color: #e09a58; }
+  .special .rank { color: #ffd700; font-size: 28px; letter-spacing: 0.04em; }
 
   .who {
     display: flex;
@@ -142,7 +145,7 @@
 <body>
   <div class="ticker-shell">
     <div class="ticker-top">
-      <div class="ticker-title" id="tickerTitle">KARÁCSONY KUPA 2026 · ÉLŐ EREDMÉNYEK</div>
+      <div class="ticker-title">Aktuális Díjazottak</div>
       <div class="ticker-meta" id="tickerMeta">Várakozás az adatokra…</div>
     </div>
     <div class="ticker-viewport">
@@ -180,66 +183,241 @@ function canonicalKey(name) {
   return String(name || '').replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
 }
 
-function computeTeamTotal(team) {
+function hasUpTag(name) {
+  return /\(\s*up\.?\s*\)/i.test(String(name || ''));
+}
+
+function detectGenderOrder(title) {
+  const t = String(title || '').toLowerCase();
+  if (t.includes('női') || t.includes('leány') || t.includes('lány')) return 0;
+  if (t.includes('férfi') || t.includes('fiú')) return 1;
+  return 2;
+}
+
+function cleanTitle(title) {
+  return String(title || '')
+    .replace(/^karácsony\s*kupa\s*2026\.?\s*[-–—]\s*/i, '')
+    .trim() || String(title || '');
+}
+
+function computeTeamStats(team) {
   const players = Array.isArray(team.players)
     ? team.players.filter(Boolean)
     : (team.players && typeof team.players === 'object' ? Object.values(team.players).filter(Boolean) : []);
   if (players.length) {
-    return players.slice(0, 4).reduce((s, p) => s + (Number(p.teli) || 0) + (Number(p.tarol) || 0), 0);
+    let teli = 0, tarol = 0, ures = 0;
+    for (const p of players.slice(0, 4)) {
+      teli += Number(p.teli) || 0;
+      tarol += Number(p.tarol) || 0;
+      ures += Number(p.ures) || 0;
+    }
+    return { teliNum: teli, tarolNum: tarol, uresNum: ures, totalNum: teli + tarol };
   }
-  return Number(team.total) || 0;
+  return {
+    teliNum: Number(team.teli) || 0,
+    tarolNum: Number(team.tarol) || 0,
+    uresNum: Number(team.ures) || 0,
+    totalNum: Number(team.total) || 0
+  };
 }
 
-function compareDesc(a, b) {
+function compareEntries(a, b) {
   if (b.totalNum !== a.totalNum) return b.totalNum - a.totalNum;
-  if ((b.tarolNum || 0) !== (a.tarolNum || 0)) return (b.tarolNum || 0) - (a.tarolNum || 0);
+  if (b.tarolNum !== a.tarolNum) return b.tarolNum - a.tarolNum;
+  if (a.uresNum !== b.uresNum) return a.uresNum - b.uresNum;
   return String(a.name || '').localeCompare(String(b.name || ''), 'hu');
 }
 
-function buildTickerItems() {
-  const cards = [];
-
-  for (const c of teamState.list) {
-    const cat = teamState.data[c.id] || {};
-    const title = (cat.title || c.name || c.id).replace(/^karácsony\s*kupa\s*2026\.?\s*[-–—]\s*/i, '');
-    const raw = Array.isArray(cat.teams) ? cat.teams : (cat.teams ? Object.values(cat.teams) : []);
-    const rows = raw.filter(Boolean)
-      .map(t => ({ name: t.name || '-', sub: title, totalNum: computeTeamTotal(t) }))
-      .filter(r => r.totalNum > 0)
-      .sort(compareDesc)
-      .slice(0, 6);
-
-    rows.forEach((r, i) => {
-      cards.push({ rank: i + 1, name: r.name, sub: title, score: `${r.totalNum} fa` });
-    });
+function rankTop3(rawItems, isTeam) {
+  const bestByKey = new Map();
+  for (const raw of (rawItems || []).filter(Boolean)) {
+    const entry = isTeam
+      ? { ...raw, ...computeTeamStats(raw) }
+      : {
+          ...raw,
+          totalNum: Number(raw.total) || 0,
+          teliNum: Number(raw.teli) || 0,
+          tarolNum: Number(raw.tarol) || 0,
+          uresNum: Number(raw.ures) || 0
+        };
+    const key = canonicalKey(entry.name) || Symbol('empty');
+    const prev = bestByKey.get(key);
+    if (!prev || compareEntries(entry, prev) < 0) bestByKey.set(key, entry);
   }
+
+  const sorted = Array.from(bestByKey.values())
+    .filter(item => item.totalNum > 0)
+    .sort(compareEntries);
+
+  let currentRank = 1;
+  return sorted.slice(0, 3).map((item, idx) => {
+    if (idx > 0) {
+      const prev = sorted[idx - 1];
+      if (item.totalNum !== prev.totalNum || item.tarolNum !== prev.tarolNum || item.uresNum !== prev.uresNum) {
+        currentRank = idx + 1;
+      }
+    }
+    return { ...item, rank: currentRank };
+  });
+}
+
+function buildAwardCards() {
+  const cards = [];
+  const indivPodiumBlocked = new Set();
+  const podiumBlocked = new Set();
+
+  // 1. Csapat kategóriák dobogósai
+  const teamCats = [];
+  for (const c of teamState.list) {
+    const rawCat = teamState.data[c.id] || {};
+    const title = cleanTitle(rawCat.title || c.name || c.id);
+    const rawTeams = Array.isArray(rawCat.teams) ? rawCat.teams : (rawCat.teams ? Object.values(rawCat.teams) : []);
+    const rows = rankTop3(rawTeams, true);
+    if (rows.length) {
+      teamCats.push({ title, genderOrder: detectGenderOrder(title), rows });
+    }
+  }
+  teamCats.sort((a, b) => a.genderOrder - b.genderOrder || a.title.localeCompare(b.title, 'hu'));
+
+  for (const cat of teamCats) {
+    for (const r of cat.rows) {
+      if (r.name) podiumBlocked.add(canonicalKey(r.name));
+      cards.push({
+        kind: 'medal',
+        rank: r.rank,
+        name: r.name || '-',
+        sub: cat.title,
+        score: `${r.totalNum} fa`
+      });
+    }
+  }
+
+  // 2. Egyéni kategóriák dobogósai + játékosonkénti legjobb eredmény
+  const indivCats = [];
+  const bestPlayerByKey = new Map();
 
   for (const c of indivState.list) {
-    const cat = indivState.data[c.id] || {};
-    const title = (cat.title || c.name || c.id).replace(/^karácsony\s*kupa\s*2026\.?\s*[-–—]\s*/i, '');
-    const raw = Array.isArray(cat.players) ? cat.players : (cat.players ? Object.values(cat.players) : []);
-    const best = new Map();
-    for (const p of raw.filter(Boolean)) {
-      const entry = {
-        name: p.name || '-',
-        team: p.team || '-',
-        totalNum: Number(p.total) || 0,
-        tarolNum: Number(p.tarol) || 0
-      };
-      if (entry.totalNum <= 0) continue;
-      const k = canonicalKey(entry.name);
-      if (!best.has(k) || compareDesc(entry, best.get(k)) < 0) best.set(k, entry);
+    const rawCat = indivState.data[c.id] || {};
+    const title = cleanTitle(rawCat.title || c.name || c.id);
+    const genderOrder = detectGenderOrder(title);
+    const rawPlayers = Array.isArray(rawCat.players) ? rawCat.players : (rawCat.players ? Object.values(rawCat.players) : []);
+    const rows = rankTop3(rawPlayers, false);
+    if (rows.length) {
+      indivCats.push({ title, genderOrder, rows });
+      for (const r of rows) {
+        if (r.name) {
+          const key = canonicalKey(r.name);
+          indivPodiumBlocked.add(key);
+          podiumBlocked.add(key);
+        }
+      }
     }
 
-    Array.from(best.values()).sort(compareDesc).slice(0, 6).forEach((p, i) => {
-      cards.push({ rank: i + 1, name: p.name, sub: `${p.team} · ${title}`, score: `${p.totalNum} fa` });
-    });
+    for (const p of rawPlayers.filter(Boolean)) {
+      const entry = {
+        ...p,
+        genderOrder,
+        totalNum: Number(p.total) || 0,
+        teliNum: Number(p.teli) || 0,
+        tarolNum: Number(p.tarol) || 0,
+        uresNum: Number(p.ures) || 0
+      };
+      if (entry.totalNum <= 0) continue;
+      const key = canonicalKey(entry.name);
+      if (!key) continue;
+      const prev = bestPlayerByKey.get(key);
+      if (!prev || compareEntries(entry, prev) < 0) bestPlayerByKey.set(key, entry);
+    }
   }
+  indivCats.sort((a, b) => a.genderOrder - b.genderOrder || a.title.localeCompare(b.title, 'hu'));
+
+  for (const cat of indivCats) {
+    for (const r of cat.rows) {
+      cards.push({
+        kind: 'medal',
+        rank: r.rank,
+        name: r.name || '-',
+        sub: `${r.team || '-'} · ${cat.title}`,
+        score: `${r.totalNum} fa`
+      });
+    }
+  }
+
+  // 3. Utánpótlás Leány / Fiú dobogósok (egyéni dobogósok kizárásával)
+  const upGirls = [];
+  const upBoys = [];
+  for (const [key, p] of bestPlayerByKey.entries()) {
+    if (!hasUpTag(p.name)) continue;
+    if (indivPodiumBlocked.has(key)) continue;
+    if (p.genderOrder === 0) upGirls.push(p);
+    else if (p.genderOrder === 1) upBoys.push(p);
+  }
+
+  for (const [label, pool] of [['Utánpótlás Leány', upGirls], ['Utánpótlás Fiú', upBoys]]) {
+    const rows = rankTop3(pool, false);
+    for (const r of rows) {
+      if (r.name) podiumBlocked.add(canonicalKey(r.name));
+      cards.push({
+        kind: 'medal',
+        rank: r.rank,
+        name: r.name || '-',
+        sub: `${r.team || '-'} · ${label}`,
+        score: `${r.totalNum} fa`
+      });
+    }
+  }
+
+  // 4. Különdíjak (a már díjazottak kizárásával)
+  const allPlayers = Array.from(bestPlayerByKey.values());
+  const usedSpecial = new Set();
+  const pickSpecial = (label, candidates, comparator, scoreFn) => {
+    const eligible = candidates.filter(p => {
+      const k = canonicalKey(p.name);
+      return k && !podiumBlocked.has(k) && !usedSpecial.has(k);
+    });
+    if (!eligible.length) return;
+    eligible.sort(comparator);
+    const w = eligible[0];
+    usedSpecial.add(canonicalKey(w.name));
+    cards.push({
+      kind: 'special',
+      tag: label,
+      name: w.name || '-',
+      sub: `${w.team || '-'} · Különdíj`,
+      score: scoreFn(w)
+    });
+  };
+
+  pickSpecial('KÉCSKEI', allPlayers.filter(p => String(p.team || '').toLowerCase().includes('ttse')), compareEntries, p => `${p.totalNum} fa`);
+  pickSpecial(
+    'TELIZŐ',
+    allPlayers.filter(p => p.teliNum > 0),
+    (a, b) => (b.teliNum - a.teliNum) || (b.tarolNum - a.tarolNum) || (b.totalNum - a.totalNum) || (a.uresNum - b.uresNum),
+    p => `${p.teliNum} fa`
+  );
+  pickSpecial(
+    'TAROLÓ',
+    allPlayers.filter(p => p.tarolNum > 0),
+    (a, b) => (b.tarolNum - a.tarolNum) || (b.teliNum - a.teliNum) || (b.totalNum - a.totalNum) || (a.uresNum - b.uresNum),
+    p => `${p.tarolNum} fa`
+  );
 
   return cards;
 }
 
 function renderCardHTML(item) {
+  if (item.kind === 'special') {
+    return `
+      <div class="item-card special">
+        <span class="rank">${item.tag}</span>
+        <div class="who">
+          <span class="name">${item.name}</span>
+          <span class="sub">${item.sub}</span>
+        </div>
+        <span class="score">${item.score}</span>
+      </div>
+    `;
+  }
   const medal = item.rank <= 3 ? `medal-${item.rank}` : '';
   return `
     <div class="item-card ${medal}">
@@ -256,11 +434,11 @@ function renderCardHTML(item) {
 function renderTicker() {
   const track = document.getElementById('tickerTrack');
   const meta = document.getElementById('tickerMeta');
-  const items = buildTickerItems();
+  const items = buildAwardCards();
 
   if (!items.length) {
-    track.innerHTML = `<div class="item-card"><span class="name">Nincs még rögzített eredmény</span></div>`;
-    meta.textContent = '0 tétel';
+    track.innerHTML = `<div class="item-card"><span class="name">Nincs még díjazott</span></div>`;
+    meta.textContent = '0 díj';
     return;
   }
 
@@ -272,7 +450,7 @@ function renderTicker() {
     const speedPxPerSec = 42;
     const durationSec = Math.max(45, Math.round(halfWidthPx / speedPxPerSec));
     track.style.setProperty('--ticker-duration', `${durationSec}s`);
-    meta.textContent = `${items.length} tétel · ${durationSec}s ciklus`;
+    meta.textContent = `${items.length} díj · ${durationSec}s`;
   });
 }
 
