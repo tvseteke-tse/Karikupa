@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Karácsony kupa 2026. - Összesített Élő Ranglista</title>
 <style>
-    * { box-sizing: border-box; }
+- { box-sizing: border-box; }
     html, body {
         width: 100%;
         min-height: 100vh;
@@ -233,6 +233,27 @@
         color: #ffff00;
         font-size: var(--name-fs, var(--row-fs, 1.05rem));
     }
+    .player-name-text {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        vertical-align: middle;
+    }
+    .up-badge {
+        display: inline-block;
+        margin-left: 5px;
+        padding: 0 4px;
+        font-size: 0.72em;
+        line-height: 1.25;
+        font-family: 'Segoe UI', Arial, sans-serif;
+        font-weight: 800;
+        color: #00122e;
+        background-color: #00ff66;
+        border-radius: 3px;
+        vertical-align: middle;
+        text-transform: lowercase;
+        box-shadow: 0 0 6px rgba(0, 255, 102, 0.45);
+    }
     .team-col {
         text-align: left;
         font-family: sans-serif;
@@ -436,6 +457,14 @@ function normalizeText(str) {
         .toLowerCase()
         .normalize('NFD')
         .replace(/[\u0300-\u036f]/g, '');
+}
+
+function escapeHTML(str) {
+    return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
 }
 
 function classifyWomenIndiv(cat, rawCat) {
@@ -740,7 +769,7 @@ function buildTeamTableHTML(rows, lblTeli, lblTarol, lblUres) {
     const rowsHTML = rows.map(team => `
         <tr class="${getMedalClass(team.rank, team.totalNum)}">
             <td class="rank-col">${team.rank}.</td>
-            <td class="team-col">${team.name || '-'}</td>
+            <td class="team-col">${escapeHTML(team.name || '-')}</td>
             <td class="total-col ${getTeamTotalColorClass(team.totalNum)}">${team.totalNum}</td>
             <td class="stat-col">${team.teliNum}</td>
             <td class="stat-col">${team.tarolNum}</td>
@@ -780,6 +809,7 @@ function rankIndivItems(rawCat) {
 
     const normalized = rawItems.filter(Boolean).map(item => ({
         ...item,
+        isUp: Boolean(item.isUp),
         totalNum: Number(item.total) || 0,
         teliNum: Number(item.teli) || 0,
         tarolNum: Number(item.tarol) || 0,
@@ -806,17 +836,20 @@ function rankIndivItems(rawCat) {
 }
 
 function buildIndivTableHTML(rows, lblTeli, lblTarol, lblUres) {
-    const rowsHTML = rows.map(player => `
-        <tr class="${getMedalClass(player.rank, player.totalNum)}">
-            <td class="rank-col">${player.rank}.</td>
-            <td class="name-col">${player.name || '-'}</td>
-            <td class="indiv-team-col">${player.team || '-'}</td>
-            <td class="total-col ${getIndivTotalColorClass(player.totalNum)}">${player.totalNum}</td>
-            <td class="stat-col">${player.teliNum}</td>
-            <td class="stat-col">${player.tarolNum}</td>
-            <td class="stat-col ${getIndivUresColorClass(player.uresNum)}">${player.uresNum}</td>
-        </tr>
-    `).join('');
+    const rowsHTML = rows.map(player => {
+        const upBadge = player.isUp ? '<span class="up-badge" title="Utánpótlás">up.</span>' : '';
+        return `
+            <tr class="${getMedalClass(player.rank, player.totalNum)}">
+                <td class="rank-col">${player.rank}.</td>
+                <td class="name-col"><span class="player-name-text">${escapeHTML(player.name || '-')}</span>${upBadge}</td>
+                <td class="indiv-team-col">${escapeHTML(player.team || '-')}</td>
+                <td class="total-col ${getIndivTotalColorClass(player.totalNum)}">${player.totalNum}</td>
+                <td class="stat-col">${player.teliNum}</td>
+                <td class="stat-col">${player.tarolNum}</td>
+                <td class="stat-col ${getIndivUresColorClass(player.uresNum)}">${player.uresNum}</td>
+            </tr>
+        `;
+    }).join('');
 
     return `
         <table>
@@ -976,15 +1009,15 @@ function renderCurrentCategory() {
 
         wrapper.innerHTML = `
             <div class="column-panel">
-                <div class="panel-subtitle">${(womenRaw.title || 'Női csapatok').toUpperCase()}</div>
+                <div class="panel-subtitle">${escapeHTML((womenRaw.title || 'Női csapatok').toUpperCase())}</div>
                 ${buildTeamTableHTML(womenRanked, lblTeli, lblTarol, lblUres)}
             </div>
             <div class="column-panel">
-                <div class="panel-subtitle">${(unregRaw.title || 'Nem igazolt csapatok').toUpperCase()}</div>
+                <div class="panel-subtitle">${escapeHTML((unregRaw.title || 'Nem igazolt csapatok').toUpperCase())}</div>
                 ${buildTeamTableHTML(unregRanked, lblTeli, lblTarol, lblUres)}
             </div>
             <div class="column-panel">
-                <div class="panel-subtitle">${(regRaw.title || 'Igazolt csapatok').toUpperCase()}</div>
+                <div class="panel-subtitle">${escapeHTML((regRaw.title || 'Igazolt csapatok').toUpperCase())}</div>
                 ${buildTeamTableHTML(regRanked, lblTeli, lblTarol, lblUres)}
             </div>
         `;
@@ -1019,11 +1052,11 @@ function renderCurrentCategory() {
 
         wrapper.innerHTML = `
             <div class="column-panel">
-                <div class="panel-subtitle">${(regRaw.title || 'Igazolt női').toUpperCase()}</div>
+                <div class="panel-subtitle">${escapeHTML((regRaw.title || 'Igazolt női').toUpperCase())}</div>
                 ${buildIndivTableHTML(regRanked, lblTeli, lblTarol, lblUres)}
             </div>
             <div class="column-panel">
-                <div class="panel-subtitle">${(unregRaw.title || 'Nem igazolt női').toUpperCase()}</div>
+                <div class="panel-subtitle">${escapeHTML((unregRaw.title || 'Nem igazolt női').toUpperCase())}</div>
                 ${buildIndivTableHTML(unregRanked, lblTeli, lblTarol, lblUres)}
             </div>
         `;
