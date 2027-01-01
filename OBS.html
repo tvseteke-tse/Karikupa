@@ -32,32 +32,27 @@
   }
 
   .ticker-top {
-    height: 48px;
+    height: 54px;
     padding: 0 24px;
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: center;
     background: rgba(0, 12, 32, 0.72);
     border-bottom: 1px solid rgba(43, 120, 228, 0.45);
-    font-size: 18px;
-    font-weight: 800;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
     flex-shrink: 0;
   }
 
   .ticker-title {
     color: #ffd700;
+    font-size: 28px;
+    font-weight: 900;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-align: center;
+    text-shadow: 0 0 14px rgba(255, 215, 0, 0.35);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-  }
-
-  .ticker-meta {
-    color: #9ec5ff;
-    font-family: 'Courier New', monospace;
-    font-size: 14px;
-    white-space: nowrap;
   }
 
   .ticker-viewport {
@@ -146,7 +141,6 @@
   <div class="ticker-shell">
     <div class="ticker-top">
       <div class="ticker-title">Aktuális Díjazottak</div>
-      <div class="ticker-meta" id="tickerMeta">Várakozás az adatokra…</div>
     </div>
     <div class="ticker-viewport">
       <div class="ticker-track" id="tickerTrack"></div>
@@ -433,12 +427,10 @@ function renderCardHTML(item) {
 
 function renderTicker() {
   const track = document.getElementById('tickerTrack');
-  const meta = document.getElementById('tickerMeta');
   const items = buildAwardCards();
 
   if (!items.length) {
     track.innerHTML = `<div class="item-card"><span class="name">Nincs még díjazott</span></div>`;
-    meta.textContent = '0 díj';
     return;
   }
 
@@ -450,7 +442,6 @@ function renderTicker() {
     const speedPxPerSec = 42;
     const durationSec = Math.max(45, Math.round(halfWidthPx / speedPxPerSec));
     track.style.setProperty('--ticker-duration', `${durationSec}s`);
-    meta.textContent = `${items.length} díj · ${durationSec}s`;
   });
 }
 
