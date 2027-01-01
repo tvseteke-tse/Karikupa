@@ -390,15 +390,15 @@
     tr:last-child td { border-bottom: none; }
 
     /* Csapat oszlopok (# | Csapat | Össz.) */
-    .t-col-rank  { width: 13%; }
-    .t-col-team  { width: 63%; }
-    .t-col-total { width: 24%; }
+    .t-col-rank  { width: 12%; }
+    .t-col-team  { width: 62%; }
+    .t-col-total { width: 26%; }
 
     /* Egyéni oszlopok (# | Név | Csapat | Össz.) */
     .i-col-rank  { width: 10%; }
-    .i-col-name  { width: 39%; }
-    .i-col-team  { width: 32%; }
-    .i-col-total { width: 19%; }
+    .i-col-name  { width: 38%; }
+    .i-col-team  { width: 31%; }
+    .i-col-total { width: 21%; }
 
     .rank-col { color: #ffffff; }
     .name-col,
@@ -430,7 +430,7 @@
         overflow: hidden;
         line-height: 1.05;
     }
-    .total-col { font-weight: 900; font-size: calc(var(--td-fs) * 1.08); }
+    .total-col { font-weight: 900; font-size: calc(var(--td-fs) * 0.96); }
 
     .color-green  { color: #00ff66 !important; text-shadow: 0 0 6px rgba(0, 255, 102, 0.4); }
     .color-yellow { color: #ffff00 !important; text-shadow: 0 0 6px rgba(255, 255, 0, 0.4); }
@@ -626,6 +626,11 @@ function canonicalPlayerKey(name) {
         .toLowerCase();
 }
 
+function formatWoodScore(val) {
+    const num = Number(val) || 0;
+    return num > 0 ? `${num} fa` : '0';
+}
+
 function computeTeamStats(team) {
     const list = Array.isArray(team.players)
         ? team.players.filter(Boolean)
@@ -769,26 +774,26 @@ function computeSpecialAwards(allIndivPlayers, podiumBlockedNames) {
             name: winner.name || '-',
             team: winner.team || '-',
             scoreText: scoreLabelFn(winner),
-            subText: `${winner.team || '-'} · Össz: ${winner.totalNum} fa`
+            subText: `${winner.team || '-'} · Össz: ${formatWoodScore(winner.totalNum)}`
         };
     };
 
     const bestKecskes = pickWinner(
         allIndivPlayers.filter(p => String(p.team || '').toLowerCase().includes('ttse') && p.totalNum > 0),
         compareEntries,
-        (p) => `${p.totalNum} fa`
+        (p) => formatWoodScore(p.totalNum)
     );
 
     const bestTeli = pickWinner(
         allIndivPlayers.filter(p => p.teliNum > 0),
         (a, b) => (b.teliNum - a.teliNum) || (b.tarolNum - a.tarolNum) || (b.totalNum - a.totalNum) || (a.uresNum - b.uresNum),
-        (p) => `${p.teliNum} fa`
+        (p) => formatWoodScore(p.teliNum)
     );
 
     const bestTarol = pickWinner(
         allIndivPlayers.filter(p => p.tarolNum > 0),
         (a, b) => (b.tarolNum - a.tarolNum) || (b.teliNum - a.teliNum) || (b.totalNum - a.totalNum) || (a.uresNum - b.uresNum),
-        (p) => `${p.tarolNum} fa`
+        (p) => formatWoodScore(p.tarolNum)
     );
 
     return [
@@ -926,7 +931,7 @@ function buildCategoryBoxHTML(cat) {
                 <tr class="${getMedalClass(team.rank, team.totalNum)}">
                     <td class="rank-col">${team.rank}.</td>
                     <td class="team-col" title="${team.name || '-'}"><span class="cell-clamp-2">${team.name || '-'}</span></td>
-                    <td class="total-col ${getTeamTotalColorClass(team.totalNum)}">${team.totalNum}</td>
+                    <td class="total-col ${getTeamTotalColorClass(team.totalNum)}">${formatWoodScore(team.totalNum)}</td>
                 </tr>
             `).join('')
             : `<tr><td colspan="3" class="award-empty">Még nincs eredmény</td></tr>`)
@@ -935,7 +940,7 @@ function buildCategoryBoxHTML(cat) {
                 <td class="rank-col">${player.rank}.</td>
                 <td class="name-col" title="${player.name || '-'}"><span class="cell-clamp-2">${player.name || '-'}</span></td>
                 <td class="indiv-team-col" title="${player.team || '-'}"><span class="cell-clamp-2">${player.team || '-'}</span></td>
-                <td class="total-col ${getIndivTotalColorClass(player.totalNum)}">${player.totalNum}</td>
+                <td class="total-col ${getIndivTotalColorClass(player.totalNum)}">${formatWoodScore(player.totalNum)}</td>
             </tr>
         `).join('');
 
