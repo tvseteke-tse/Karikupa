@@ -20,8 +20,8 @@
     position: fixed;
     left: 18px;
     right: 18px;
-    bottom: 14px;
-    height: 172px;
+    bottom: 8px;
+    height: 168px;
     display: flex;
     flex-direction: column;
     border-radius: 12px;
@@ -32,14 +32,14 @@
   }
 
   .ticker-top {
-    height: 44px;
+    height: 42px;
     padding: 0 20px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     background: rgba(0, 12, 32, 0.72);
     border-bottom: 1px solid rgba(43, 120, 228, 0.45);
-    font-size: 16px;
+    font-size: 15px;
     font-weight: 800;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -76,17 +76,13 @@
     animation: scrollTicker var(--ticker-duration, 90s) linear infinite;
   }
 
-  .ticker-track.paused {
-    animation-play-state: paused;
-  }
-
   @keyframes scrollTicker {
     0%   { transform: translateX(0); }
     100% { transform: translateX(-50%); }
   }
 
   .item-card {
-    height: 104px;
+    height: 102px;
     padding: 0 22px;
     border-radius: 9px;
     display: flex;
@@ -105,7 +101,7 @@
   .rank {
     font-family: 'Courier New', monospace;
     font-weight: 900;
-    font-size: 28px;
+    font-size: 26px;
     color: #ffffff;
   }
   .medal-1 .rank { color: #ffd700; }
@@ -115,27 +111,27 @@
   .who {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 3px;
     line-height: 1.12;
   }
 
   .name {
-    font-size: 26px;
+    font-size: 22px;
     font-weight: 800;
     color: #ffff00;
   }
 
   .sub {
-    font-size: 16px;
+    font-size: 14px;
     color: #9ec5ff;
   }
 
   .score {
     font-family: 'Courier New', monospace;
-    font-size: 32px;
+    font-size: 28px;
     font-weight: 900;
     color: #00ff66;
-    margin-left: 8px;
+    margin-left: 6px;
   }
 </style>
 
@@ -213,7 +209,7 @@ function buildTickerItems() {
       .slice(0, 6);
 
     rows.forEach((r, i) => {
-      cards.push({ rank: i + 1, name: r.name, sub: `${title}`, score: `${r.totalNum} fa` });
+      cards.push({ rank: i + 1, name: r.name, sub: title, score: `${r.totalNum} fa` });
     });
   }
 
@@ -272,7 +268,7 @@ function renderTicker() {
 
   requestAnimationFrame(() => {
     const halfWidthPx = track.scrollWidth / 2;
-    const speedPxPerSec = 42; // lassú, jól olvasható TV-s tempó
+    const speedPxPerSec = 42;
     const durationSec = Math.max(45, Math.round(halfWidthPx / speedPxPerSec));
     track.style.setProperty('--ticker-duration', `${durationSec}s`);
     meta.textContent = `${items.length} tétel · ${durationSec}s ciklus`;
