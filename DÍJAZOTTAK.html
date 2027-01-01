@@ -174,6 +174,7 @@
 
     .tier-row {
         display: grid;
+        grid-template-rows: minmax(0, 1fr);
         gap: var(--gap);
         width: 100%;
         min-height: 0;
@@ -188,11 +189,12 @@
         background: #001436;
         border: 2px solid #0044aa;
         border-radius: clamp(6px, 0.7vw, 12px);
-        padding: clamp(6px, 0.8vw, 14px) clamp(8px, 1vw, 16px);
+        padding: clamp(5px, 0.65vw, 12px) clamp(8px, 0.9vw, 14px);
         display: flex;
         flex-direction: column;
         min-height: 0;
         min-width: 0;
+        overflow: hidden;
         box-shadow: inset 0 0 18px rgba(0, 68, 170, 0.35);
     }
 
@@ -211,7 +213,7 @@
         min-height: 0;
         display: grid;
         grid-template-rows: repeat(3, minmax(0, 1fr));
-        gap: clamp(4px, 0.5vw, 8px);
+        gap: clamp(3px, 0.4vw, 7px);
     }
 
     .award-row {
@@ -219,18 +221,19 @@
         border: 1px solid rgba(255, 215, 0, 0.42);
         border-left: 5px solid #ffd700;
         border-radius: 7px;
-        padding: 4px 10px;
+        padding: 3px 9px;
         display: grid;
         grid-template-columns: minmax(68px, 24%) minmax(0, 1fr) auto;
         align-items: center;
-        gap: clamp(6px, 0.8vw, 12px);
+        gap: clamp(6px, 0.7vw, 10px);
         min-height: 0;
+        overflow: hidden;
     }
 
     .award-label {
         font-size: var(--award-label-fs);
         font-weight: 900;
-        line-height: 1.08;
+        line-height: 1.06;
         text-transform: uppercase;
         letter-spacing: 0.4px;
         color: #ffd700;
@@ -253,13 +256,14 @@
         font-family: sans-serif;
         font-size: var(--award-winner-fs);
         font-weight: 800;
-        line-height: 1.08;
+        line-height: 1.06;
         color: #ffff00;
         display: -webkit-box;
         -webkit-box-orient: vertical;
         -webkit-line-clamp: 2;
         overflow: hidden;
-        overflow-wrap: anywhere;
+        overflow-wrap: normal;
+        word-break: break-word;
     }
 
     .award-score {
@@ -304,8 +308,8 @@
         align-items: center;
         justify-content: space-between;
         gap: 8px;
-        padding-bottom: 5px;
-        margin-bottom: 6px;
+        padding-bottom: 4px;
+        margin-bottom: 5px;
         border-bottom: 2px solid #0044aa;
         flex-shrink: 0;
     }
@@ -340,6 +344,8 @@
         flex: 1 1 auto;
         min-height: 0;
         overflow: hidden;
+        display: flex;
+        flex-direction: column;
     }
 
     table {
@@ -350,10 +356,18 @@
         table-layout: fixed;
     }
 
+    thead {
+        height: 1%;
+    }
+
+    tbody tr {
+        height: 33.33%;
+    }
+
     th {
         color: #9ec5ff;
         border-bottom: 1px solid #0044aa;
-        padding: 4px 4px;
+        padding: 2px 4px;
         font-size: var(--th-fs);
         text-align: center;
         white-space: nowrap;
@@ -361,10 +375,10 @@
     }
 
     td {
-        padding: 3px 5px;
+        padding: 2px 5px;
         text-align: center;
         vertical-align: middle;
-        line-height: 1.08;
+        line-height: 1.04;
         border-bottom: 1px solid rgba(0, 68, 170, 0.35);
         font-size: var(--td-fs);
         font-weight: bold;
@@ -393,8 +407,9 @@
         text-align: left;
         font-family: sans-serif;
         white-space: normal;
-        overflow-wrap: anywhere;
+        overflow-wrap: normal;
         word-break: break-word;
+        hyphens: auto;
     }
     .name-col {
         color: #ffff00;
@@ -413,7 +428,7 @@
         -webkit-box-orient: vertical;
         -webkit-line-clamp: 2;
         overflow: hidden;
-        line-height: 1.06;
+        line-height: 1.05;
     }
     .total-col { font-weight: 900; font-size: calc(var(--td-fs) * 1.08); }
 
@@ -454,6 +469,9 @@
         grid-template-columns: 1fr !important;
         flex: 0 0 auto;
     }
+    .board-container.compact-layout tbody tr {
+        height: auto;
+    }
 
     @media (max-width: 768px) {
         .board-container header {
@@ -492,7 +510,7 @@
         <header id="boardHeader">
             <div class="header-left">
                 <span class="status-dot" id="statusDot"></span>
-                <div class="header-box" id="dateDisplay">2026. december 29.</div>
+                <div class="header-box" id="dateDisplay">2027. január 1.</div>
             </div>
             <h1 id="mainTitle">KARÁCSONY KUPA 2026. – DÍJAZOTTAK</h1>
             <div class="header-right">
@@ -780,27 +798,31 @@ function computeSpecialAwards(allIndivPlayers, podiumBlockedNames) {
     ];
 }
 
-function fitCells(selector, baseFs, cssVarName, minRatio = 0.62) {
+function fitCells(selector, baseFs, cssVarName, minRatio = 0.52) {
     const cells = document.querySelectorAll(selector);
-    const minFs = Math.max(10, baseFs * minRatio);
+    const minFs = Math.max(9, baseFs * minRatio);
 
     cells.forEach(cell => {
+        const inner = cell.querySelector('.cell-clamp-2') || cell;
         cell.style.removeProperty(cssVarName);
         cell.style.fontSize = `${baseFs}px`;
+        inner.style.fontSize = `${baseFs}px`;
+
         const row = cell.closest('tr');
-        const maxRowH = row ? Math.max(24, row.clientHeight - 4) : 0;
+        const maxRowH = row ? Math.max(20, row.clientHeight - 3) : 0;
         if (cell.clientWidth <= 0) return;
 
         let currentFs = baseFs;
         const fits = () => {
-            const tooTall = maxRowH > 0 && cell.scrollHeight > maxRowH;
-            const tooWide = cell.scrollWidth > cell.clientWidth + 2;
+            const tooTall = maxRowH > 0 && inner.scrollHeight > maxRowH;
+            const tooWide = inner.scrollWidth > cell.clientWidth + 2;
             return !tooTall && !tooWide;
         };
 
         while (!fits() && currentFs > minFs) {
             currentFs = Math.max(minFs, +(currentFs - 0.5).toFixed(1));
             cell.style.fontSize = `${currentFs}px`;
+            inner.style.fontSize = `${currentFs}px`;
         }
         cell.style.setProperty(cssVarName, `${currentFs}px`);
     });
@@ -828,18 +850,18 @@ function applyDynamicLayout() {
     container.style.setProperty('--gap', `${gap}px`);
     container.style.setProperty('--header-h', `${headerH}px`);
 
-    const rowsFactor = activeRowsCount === 1 ? 1.32 : activeRowsCount === 2 ? 1.12 : 1.0;
+    const rowsFactor = activeRowsCount === 1 ? 1.25 : activeRowsCount === 2 ? 1.08 : 0.96;
     const usableRowHeight = Math.max(120, (h - headerH - gap * Math.max(1, activeRowsCount)) / Math.max(1, activeRowsCount));
-    const tdFs = Math.max(11, Math.min(38, +(usableRowHeight * 0.105 * rowsFactor).toFixed(1)));
+    const tdFs = Math.max(10.5, Math.min(34, +(usableRowHeight * 0.095 * rowsFactor).toFixed(1)));
     const thFs = Math.max(9.5, +(tdFs * 0.62).toFixed(1));
-    const boxTitleFs = Math.max(11, Math.min(32, +(headerH * 0.30).toFixed(1)));
+    const boxTitleFs = Math.max(11, Math.min(30, +(headerH * 0.28).toFixed(1)));
 
     container.style.setProperty('--td-fs', `${tdFs}px`);
     container.style.setProperty('--th-fs', `${thFs}px`);
     container.style.setProperty('--box-title-fs', `${boxTitleFs}px`);
     container.style.setProperty('--award-label-fs', `${Math.max(9.5, +(tdFs * 0.50).toFixed(1))}px`);
-    container.style.setProperty('--award-winner-fs', `${Math.max(12, +(tdFs * 0.85).toFixed(1))}px`);
-    container.style.setProperty('--award-score-fs', `${Math.max(11.5, +(tdFs * 0.82).toFixed(1))}px`);
+    container.style.setProperty('--award-winner-fs', `${Math.max(11.5, +(tdFs * 0.84).toFixed(1))}px`);
+    container.style.setProperty('--award-score-fs', `${Math.max(11, +(tdFs * 0.80).toFixed(1))}px`);
     container.style.setProperty('--award-sub-fs', `${Math.max(9, +(tdFs * 0.48).toFixed(1))}px`);
 
     const baseH1 = Math.max(18, Math.min(54, Math.round(Math.min(w * 0.026, headerH * 0.66))));
@@ -857,9 +879,9 @@ function applyDynamicLayout() {
         h1.style.setProperty('--h1-fs', `${Math.max(15, Math.min(28, Math.round(w * 0.042)))}px`);
     }
 
-    fitCells('.name-col', tdFs, '--name-fs', 0.60);
-    fitCells('.team-col', tdFs, '--team-fs', 0.60);
-    fitCells('.indiv-team-col', +(tdFs * 0.92).toFixed(1), '--team-fs', 0.62);
+    fitCells('.name-col', tdFs, '--name-fs', 0.52);
+    fitCells('.team-col', tdFs, '--team-fs', 0.52);
+    fitCells('.indiv-team-col', +(tdFs * 0.92).toFixed(1), '--team-fs', 0.54);
 }
 
 function buildCategoryBoxHTML(cat) {
