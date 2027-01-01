@@ -21,10 +21,10 @@
     left: 18px;
     right: 18px;
     bottom: 14px;
-    height: 86px;
+    height: 172px;
     display: flex;
     flex-direction: column;
-    border-radius: 10px;
+    border-radius: 12px;
     overflow: hidden;
     background: linear-gradient(90deg, rgba(0, 18, 46, 0.96) 0%, rgba(0, 34, 84, 0.94) 50%, rgba(0, 18, 46, 0.96) 100%);
     border: 1px solid rgba(255, 215, 0, 0.55);
@@ -32,14 +32,14 @@
   }
 
   .ticker-top {
-    height: 26px;
-    padding: 0 14px;
+    height: 44px;
+    padding: 0 20px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     background: rgba(0, 12, 32, 0.72);
     border-bottom: 1px solid rgba(43, 120, 228, 0.45);
-    font-size: 12px;
+    font-size: 16px;
     font-weight: 800;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -69,8 +69,8 @@
   .ticker-track {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 0 12px;
+    gap: 14px;
+    padding: 0 16px;
     width: max-content;
     will-change: transform;
     animation: scrollTicker var(--ticker-duration, 90s) linear infinite;
@@ -86,26 +86,26 @@
   }
 
   .item-card {
-    height: 48px;
-    padding: 0 14px;
-    border-radius: 7px;
+    height: 104px;
+    padding: 0 22px;
+    border-radius: 9px;
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 16px;
     background: rgba(0, 43, 102, 0.65);
     border: 1px solid rgba(158, 197, 255, 0.25);
     white-space: nowrap;
     flex-shrink: 0;
   }
 
-  .item-card.medal-1 { border-left: 4px solid #ffd700; background: rgba(255, 215, 0, 0.16); }
-  .item-card.medal-2 { border-left: 4px solid #d8e2ec; background: rgba(216, 226, 236, 0.13); }
-  .item-card.medal-3 { border-left: 4px solid #cd7f32; background: rgba(205, 127, 50, 0.15); }
+  .item-card.medal-1 { border-left: 6px solid #ffd700; background: rgba(255, 215, 0, 0.16); }
+  .item-card.medal-2 { border-left: 6px solid #d8e2ec; background: rgba(216, 226, 236, 0.13); }
+  .item-card.medal-3 { border-left: 6px solid #cd7f32; background: rgba(205, 127, 50, 0.15); }
 
   .rank {
     font-family: 'Courier New', monospace;
     font-weight: 900;
-    font-size: 16px;
+    font-size: 28px;
     color: #ffffff;
   }
   .medal-1 .rank { color: #ffd700; }
@@ -115,26 +115,27 @@
   .who {
     display: flex;
     flex-direction: column;
-    line-height: 1.08;
+    gap: 4px;
+    line-height: 1.12;
   }
 
   .name {
-    font-size: 15px;
+    font-size: 26px;
     font-weight: 800;
     color: #ffff00;
   }
 
   .sub {
-    font-size: 11px;
+    font-size: 16px;
     color: #9ec5ff;
   }
 
   .score {
     font-family: 'Courier New', monospace;
-    font-size: 18px;
+    font-size: 32px;
     font-weight: 900;
     color: #00ff66;
-    margin-left: 4px;
+    margin-left: 8px;
   }
 </style>
 
