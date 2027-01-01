@@ -2,12 +2,13 @@
 <html lang="hu">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Karácsony kupa 2026. - Díjazottak</title>
 <style>
     * { box-sizing: border-box; }
     html, body {
-        width: 100vw;
-        height: 100vh;
+        width: 100%;
+        height: 100%;
         margin: 0;
         padding: 0;
         background-color: #00122e;
@@ -18,12 +19,26 @@
     }
 
     .viewport-scaler {
-        width: 100%;
-        height: 100%;
+        width: 100vw;
+        height: 100dvh;
         display: flex;
     }
 
     .board-container {
+        --pad-y: 14px;
+        --pad-x: 18px;
+        --gap: 12px;
+        --header-h: 64px;
+        --h1-fs: 36px;
+        --h1-ls: 0.12em;
+        --td-fs: 22px;
+        --th-fs: 14px;
+        --box-title-fs: 18px;
+        --award-label-fs: 11px;
+        --award-winner-fs: 18px;
+        --award-score-fs: 18px;
+        --award-sub-fs: 11px;
+
         width: 100%;
         height: 100%;
         min-width: 0;
@@ -31,8 +46,9 @@
         display: flex;
         flex-direction: column;
         background: #001c47;
-        border: 4px solid #0044aa;
-        padding: 14px 18px;
+        border: clamp(2px, 0.35vw, 5px) solid #0044aa;
+        border-radius: clamp(0px, 0.8vw, 12px);
+        padding: var(--pad-y) var(--pad-x);
         box-shadow: inset 0 0 30px rgba(0, 50, 150, 0.65);
     }
 
@@ -40,23 +56,23 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 16px;
-        margin-bottom: 14px;
+        gap: clamp(8px, 1.2vw, 20px);
+        margin-bottom: var(--gap);
         flex-shrink: 0;
-        height: 64px;
+        height: var(--header-h);
         padding: 0 4px;
     }
 
     .header-left {
         display: flex;
         align-items: center;
-        gap: 10px;
+        gap: clamp(6px, 0.8vw, 12px);
         flex-shrink: 0;
     }
 
     .status-dot {
-        width: 13px;
-        height: 13px;
+        width: clamp(9px, 0.9vw, 14px);
+        height: clamp(9px, 0.9vw, 14px);
         border-radius: 50%;
         background-color: #ff3333;
         box-shadow: 0 0 10px #ff3333;
@@ -72,9 +88,9 @@
         background: linear-gradient(145deg, #00337a 0%, #001f4d 100%);
         color: #ffff00;
         border: 2px solid #2b78e4;
-        border-radius: 10px;
-        padding: 8px 14px;
-        font-size: 1.05rem;
+        border-radius: clamp(6px, 0.6vw, 10px);
+        padding: 0 clamp(8px, 1vw, 16px);
+        font-size: clamp(0.75rem, 1.05vw, 1.2rem);
         font-weight: 800;
         letter-spacing: 0.4px;
         white-space: nowrap;
@@ -82,7 +98,8 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        height: 46px;
+        height: calc(var(--header-h) * 0.72);
+        min-height: 30px;
     }
 
     h1 {
@@ -90,12 +107,12 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        gap: 14px;
+        gap: clamp(8px, 1vw, 16px);
         text-align: center;
         margin: 0;
-        font-size: clamp(1.35rem, 2.25vw, 2.55rem);
+        font-size: var(--h1-fs);
         font-weight: 900;
-        letter-spacing: 0.12em;
+        letter-spacing: var(--h1-ls);
         word-spacing: 0.14em;
         text-transform: uppercase;
         background: linear-gradient(180deg, #fffbe0 0%, #ffe600 48%, #e5a900 100%);
@@ -111,11 +128,16 @@
         line-height: 1.08;
     }
 
+    h1.no-lines::before,
+    h1.no-lines::after {
+        display: none;
+    }
+
     h1::before,
     h1::after {
         content: "";
         height: 3px;
-        width: 44px;
+        width: clamp(16px, 3vw, 54px);
         flex-shrink: 0;
         border-radius: 999px;
         background: linear-gradient(90deg, transparent, #ffd700 55%, #ffff66 100%);
@@ -126,10 +148,6 @@
         background: linear-gradient(270deg, transparent, #ffd700 55%, #ffff66 100%);
     }
 
-    @media (max-width: 1500px) {
-        h1::before, h1::after { display: none; }
-    }
-
     .header-right {
         display: flex;
         align-items: center;
@@ -138,9 +156,9 @@
     }
 
     .clock-box {
-        min-width: 116px;
+        min-width: clamp(72px, 7.5vw, 136px);
         font-family: 'Courier New', Courier, monospace;
-        font-size: 1.45rem;
+        font-size: clamp(0.95rem, 1.45vw, 1.75rem);
         letter-spacing: 1.5px;
         text-shadow: 0 0 8px rgba(255, 255, 0, 0.35);
     }
@@ -151,12 +169,12 @@
         width: 100%;
         display: flex;
         flex-direction: column;
-        gap: 12px;
+        gap: var(--gap);
     }
 
     .tier-row {
         display: grid;
-        gap: 12px;
+        gap: var(--gap);
         width: 100%;
         min-height: 0;
         flex: var(--row-flex, 1 1 0);
@@ -169,8 +187,8 @@
     .category-box {
         background: #001436;
         border: 2px solid #0044aa;
-        border-radius: 10px;
-        padding: 10px 12px;
+        border-radius: clamp(6px, 0.7vw, 12px);
+        padding: clamp(6px, 0.8vw, 14px) clamp(8px, 1vw, 16px);
         display: flex;
         flex-direction: column;
         min-height: 0;
@@ -193,7 +211,7 @@
         min-height: 0;
         display: grid;
         grid-template-rows: repeat(3, minmax(0, 1fr));
-        gap: 6px;
+        gap: clamp(4px, 0.5vw, 8px);
     }
 
     .award-row {
@@ -203,14 +221,14 @@
         border-radius: 7px;
         padding: 4px 10px;
         display: grid;
-        grid-template-columns: minmax(78px, 24%) minmax(0, 1fr) auto;
+        grid-template-columns: minmax(68px, 24%) minmax(0, 1fr) auto;
         align-items: center;
-        gap: 10px;
+        gap: clamp(6px, 0.8vw, 12px);
         min-height: 0;
     }
 
     .award-label {
-        font-size: var(--award-label-fs, 0.85rem);
+        font-size: var(--award-label-fs);
         font-weight: 900;
         line-height: 1.08;
         text-transform: uppercase;
@@ -233,17 +251,20 @@
 
     .award-winner {
         font-family: sans-serif;
-        font-size: var(--award-winner-fs, 1.15rem);
+        font-size: var(--award-winner-fs);
         font-weight: 800;
+        line-height: 1.08;
         color: #ffff00;
-        white-space: nowrap;
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
         overflow: hidden;
-        text-overflow: ellipsis;
+        overflow-wrap: anywhere;
     }
 
     .award-score {
         font-family: 'Courier New', Courier, monospace;
-        font-size: var(--award-score-fs, 1.15rem);
+        font-size: var(--award-score-fs);
         font-weight: 900;
         color: #00ff66;
         white-space: nowrap;
@@ -252,7 +273,7 @@
     }
 
     .award-sub {
-        font-size: var(--award-sub-fs, 0.78rem);
+        font-size: var(--award-sub-fs);
         color: #9ec5ff;
         white-space: nowrap;
         overflow: hidden;
@@ -263,7 +284,7 @@
         grid-column: 2 / -1;
         color: #8fa9cc;
         font-style: italic;
-        font-size: var(--award-sub-fs, 0.92rem);
+        font-size: var(--award-sub-fs);
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -291,7 +312,7 @@
 
     .box-title {
         margin: 0;
-        font-size: var(--box-title-fs, 1.2rem);
+        font-size: var(--box-title-fs);
         font-weight: 800;
         color: #ffff00;
         text-transform: uppercase;
@@ -303,33 +324,17 @@
 
     .box-badge {
         flex-shrink: 0;
-        font-size: 0.7rem;
+        font-size: clamp(0.6rem, 0.72vw, 0.82rem);
         font-weight: 800;
         padding: 2px 7px;
         border-radius: 4px;
         letter-spacing: 0.5px;
         text-transform: uppercase;
     }
-    .box-badge.team {
-        background: #003c8f;
-        color: #00ff66;
-        border: 1px solid #00ff66;
-    }
-    .box-badge.indiv {
-        background: #002b66;
-        color: #ffff00;
-        border: 1px solid #ffff00;
-    }
-    .box-badge.up {
-        background: #14366b;
-        color: #66e0ff;
-        border: 1px solid #66e0ff;
-    }
-    .box-badge.special {
-        background: #3b2d00;
-        color: #ffd700;
-        border: 1px solid #ffd700;
-    }
+    .box-badge.team { background: #003c8f; color: #00ff66; border: 1px solid #00ff66; }
+    .box-badge.indiv { background: #002b66; color: #ffff00; border: 1px solid #ffff00; }
+    .box-badge.up { background: #14366b; color: #66e0ff; border: 1px solid #66e0ff; }
+    .box-badge.special { background: #3b2d00; color: #ffd700; border: 1px solid #ffd700; }
 
     .box-table-wrap {
         flex: 1 1 auto;
@@ -349,26 +354,26 @@
         color: #9ec5ff;
         border-bottom: 1px solid #0044aa;
         padding: 4px 4px;
-        font-size: var(--th-fs, 0.92rem);
+        font-size: var(--th-fs);
         text-align: center;
         white-space: nowrap;
         overflow: hidden;
     }
 
     td {
-        padding: 4px 4px;
+        padding: 3px 5px;
         text-align: center;
+        vertical-align: middle;
+        line-height: 1.08;
         border-bottom: 1px solid rgba(0, 68, 170, 0.35);
-        font-size: var(--td-fs, 1.35rem);
+        font-size: var(--td-fs);
         font-weight: bold;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
     }
 
-    tr:last-child td {
-        border-bottom: none;
-    }
+    tr:last-child td { border-bottom: none; }
 
     /* Csapat oszlopok (# | Csapat | Össz.) */
     .t-col-rank  { width: 13%; }
@@ -382,62 +387,98 @@
     .i-col-total { width: 19%; }
 
     .rank-col { color: #ffffff; }
-    .name-col {
-        text-align: left;
-        font-family: sans-serif;
-        color: #ffff00;
-        font-size: var(--name-fs, var(--td-fs, 1.35rem));
-    }
-    .team-col {
-        text-align: left;
-        font-family: sans-serif;
-        color: #00ff66;
-        font-size: var(--team-fs, var(--td-fs, 1.35rem));
-    }
+    .name-col,
+    .team-col,
     .indiv-team-col {
         text-align: left;
         font-family: sans-serif;
-        color: #00ff66;
-        font-size: var(--team-fs, calc(var(--td-fs, 1.35rem) * 0.92));
+        white-space: normal;
+        overflow-wrap: anywhere;
+        word-break: break-word;
     }
-    .total-col { font-weight: 900; font-size: calc(var(--td-fs, 1.35rem) * 1.08); }
+    .name-col {
+        color: #ffff00;
+        font-size: var(--name-fs, var(--td-fs));
+    }
+    .team-col {
+        color: #00ff66;
+        font-size: var(--team-fs, var(--td-fs));
+    }
+    .indiv-team-col {
+        color: #00ff66;
+        font-size: var(--team-fs, calc(var(--td-fs) * 0.92));
+    }
+    .cell-clamp-2 {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        overflow: hidden;
+        line-height: 1.06;
+    }
+    .total-col { font-weight: 900; font-size: calc(var(--td-fs) * 1.08); }
 
     .color-green  { color: #00ff66 !important; text-shadow: 0 0 6px rgba(0, 255, 102, 0.4); }
     .color-yellow { color: #ffff00 !important; text-shadow: 0 0 6px rgba(255, 255, 0, 0.4); }
     .color-red    { color: #ff3333 !important; text-shadow: 0 0 6px rgba(255, 51, 51, 0.4); }
 
     /* Érmés kiemelések (arany, ezüst, bronz) */
-    tr.medal-1 {
-        background: linear-gradient(90deg, rgba(255, 215, 0, 0.34) 0%, rgba(255, 215, 0, 0.11) 65%, rgba(0, 68, 170, 0.22) 100%);
+    tr.medal-1 { background: linear-gradient(90deg, rgba(255, 215, 0, 0.34) 0%, rgba(255, 215, 0, 0.11) 65%, rgba(0, 68, 170, 0.22) 100%); }
+    tr.medal-1 td:first-child { border-left: 5px solid #ffd700; }
+    tr.medal-1 .rank-col { color: #ffd700; text-shadow: 0 0 8px rgba(255, 215, 0, 0.65); }
+
+    tr.medal-2 { background: linear-gradient(90deg, rgba(216, 226, 236, 0.30) 0%, rgba(216, 226, 236, 0.09) 65%, rgba(0, 68, 170, 0.22) 100%); }
+    tr.medal-2 td:first-child { border-left: 5px solid #d8e2ec; }
+    tr.medal-2 .rank-col { color: #e6eef7; text-shadow: 0 0 8px rgba(216, 226, 236, 0.55); }
+
+    tr.medal-3 { background: linear-gradient(90deg, rgba(205, 127, 50, 0.32) 0%, rgba(205, 127, 50, 0.10) 65%, rgba(0, 68, 170, 0.22) 100%); }
+    tr.medal-3 td:first-child { border-left: 5px solid #cd7f32; }
+    tr.medal-3 .rank-col { color: #e09a58; text-shadow: 0 0 8px rgba(205, 127, 50, 0.55); }
+
+    /* Kompakt / osztott nézet vagy alacsony kijelző */
+    .board-container.compact-layout {
+        overflow-y: auto;
     }
-    tr.medal-1 td:first-child {
-        border-left: 5px solid #ffd700;
+    .board-container.compact-layout header {
+        flex-wrap: wrap;
+        height: auto;
+        min-height: 48px;
     }
-    tr.medal-1 .rank-col {
-        color: #ffd700;
-        text-shadow: 0 0 8px rgba(255, 215, 0, 0.65);
+    .board-container.compact-layout h1 {
+        order: -1;
+        flex: 1 1 100%;
+        white-space: normal;
+        overflow: visible;
+        text-overflow: clip;
+    }
+    .board-container.compact-layout .tier-row {
+        grid-template-columns: 1fr !important;
+        flex: 0 0 auto;
     }
 
-    tr.medal-2 {
-        background: linear-gradient(90deg, rgba(216, 226, 236, 0.30) 0%, rgba(216, 226, 236, 0.09) 65%, rgba(0, 68, 170, 0.22) 100%);
-    }
-    tr.medal-2 td:first-child {
-        border-left: 5px solid #d8e2ec;
-    }
-    tr.medal-2 .rank-col {
-        color: #e6eef7;
-        text-shadow: 0 0 8px rgba(216, 226, 236, 0.55);
-    }
-
-    tr.medal-3 {
-        background: linear-gradient(90deg, rgba(205, 127, 50, 0.32) 0%, rgba(205, 127, 50, 0.10) 65%, rgba(0, 68, 170, 0.22) 100%);
-    }
-    tr.medal-3 td:first-child {
-        border-left: 5px solid #cd7f32;
-    }
-    tr.medal-3 .rank-col {
-        color: #e09a58;
-        text-shadow: 0 0 8px rgba(205, 127, 50, 0.55);
+    @media (max-width: 768px) {
+        .board-container header {
+            flex-wrap: wrap;
+            height: auto;
+            gap: 6px;
+        }
+        .board-container h1 {
+            order: -1;
+            flex: 1 1 100%;
+            white-space: normal;
+            overflow: visible;
+            text-overflow: clip;
+            font-size: clamp(0.95rem, 4.2vw, 1.35rem);
+            letter-spacing: 0.04em;
+        }
+        .board-container .header-box {
+            height: 32px;
+            font-size: 0.78rem;
+            padding: 0 8px;
+        }
+        .board-container .clock-box {
+            min-width: 64px;
+            font-size: 0.9rem;
+        }
     }
 </style>
 
@@ -447,13 +488,13 @@
 <body>
 
 <div class="viewport-scaler" id="viewportScaler">
-    <div class="board-container">
-        <header>
+    <div class="board-container" id="boardContainer">
+        <header id="boardHeader">
             <div class="header-left">
                 <span class="status-dot" id="statusDot"></span>
                 <div class="header-box" id="dateDisplay">2026. december 29.</div>
             </div>
-            <h1>KARÁCSONY KUPA 2026. – DÍJAZOTTAK</h1>
+            <h1 id="mainTitle">KARÁCSONY KUPA 2026. – DÍJAZOTTAK</h1>
             <div class="header-right">
                 <div class="header-box clock-box" id="clockDisplay">00:00</div>
             </div>
@@ -483,6 +524,7 @@ let teamCategories = [];
 let teamData = {};
 let indivCategories = [];
 let indivData = {};
+let activeRowsCount = 3;
 
 function updateClockAndDate() {
     const now = new Date();
@@ -524,31 +566,38 @@ function extractCategories(val) {
     return { list, data };
 }
 
+function renderDbError(path, err) {
+    console.error('Firebase hiba (' + path + '):', err);
+    const teamRow = document.getElementById('teamRow');
+    const indivRow = document.getElementById('indivRow');
+    const bottomRow = document.getElementById('bottomRow');
+    activeRowsCount = 1;
+    teamRow.classList.remove('hidden-row');
+    teamRow.style.gridTemplateColumns = '1fr';
+    teamRow.innerHTML = `<div class="category-box empty-board-box"><h2 class="box-title">Adatbázis hiba: ${err && (err.code || err.message) ? (err.code || err.message) : 'ismeretlen'}</h2></div>`;
+    indivRow.classList.add('hidden-row');
+    bottomRow.classList.add('hidden-row');
+    requestAnimationFrame(applyDynamicLayout);
+}
+
 db.ref('karikupa_csapat').on('value', (snapshot) => {
     const parsed = extractCategories(snapshot.val());
     teamCategories = parsed.list;
     teamData = parsed.data;
     renderAllCategories();
-});
+}, (err) => renderDbError('karikupa_csapat', err));
 
 db.ref('karikupa_egyeni').on('value', (snapshot) => {
     const parsed = extractCategories(snapshot.val());
     indivCategories = parsed.list;
     indivData = parsed.data;
     renderAllCategories();
-});
+}, (err) => renderDbError('karikupa_egyeni', err));
 
 function cleanBoxTitle(title) {
     return String(title || '')
         .replace(/^karácsony\s*kupa\s*2026\.?\s*[-–—]\s*/i, '')
         .trim() || String(title || '');
-}
-
-function normalizeName(name) {
-    return String(name || '')
-        .trim()
-        .replace(/\s+/g, ' ')
-        .toLowerCase();
 }
 
 function canonicalPlayerKey(name) {
@@ -640,7 +689,6 @@ function compareEntries(a, b) {
 
 function deduplicateBestEntries(items) {
     const bestByName = new Map();
-
     for (const item of items) {
         const cleanKey = canonicalPlayerKey(item.name);
         if (!cleanKey) {
@@ -652,7 +700,6 @@ function deduplicateBestEntries(items) {
             bestByName.set(cleanKey, item);
         }
     }
-
     return Array.from(bestByName.values());
 }
 
@@ -682,10 +729,7 @@ function rankTop3(rawItems, isTeam) {
         return { ...item, rank: currentRank };
     });
 
-    return {
-        hasResults: hasAnyResult(uniqueBest),
-        rows: rankedTop3
-    };
+    return { hasResults: hasAnyResult(uniqueBest), rows: rankedTop3 };
 }
 
 function computeSpecialAwards(allIndivPlayers, podiumBlockedNames) {
@@ -693,15 +737,13 @@ function computeSpecialAwards(allIndivPlayers, podiumBlockedNames) {
 
     const isEligible = (p) => {
         const key = canonicalPlayerKey(p.name);
-        if (!key) return false;
-        if (podiumBlockedNames.has(key)) return false;
-        if (usedAwardNames.has(key)) return false;
+        if (!key || podiumBlockedNames.has(key) || usedAwardNames.has(key)) return false;
         return true;
     };
 
     const pickWinner = (candidates, comparator, scoreLabelFn) => {
         const eligible = candidates.filter(isEligible);
-        if (eligible.length === 0) return null;
+        if (!eligible.length) return null;
         eligible.sort(comparator);
         const winner = eligible[0];
         usedAwardNames.add(canonicalPlayerKey(winner.name));
@@ -713,34 +755,21 @@ function computeSpecialAwards(allIndivPlayers, podiumBlockedNames) {
         };
     };
 
-    // 1. prioritás: Legjobb Kécskei
     const bestKecskes = pickWinner(
         allIndivPlayers.filter(p => String(p.team || '').toLowerCase().includes('ttse') && p.totalNum > 0),
         compareEntries,
         (p) => `${p.totalNum} fa`
     );
 
-    // 2. prioritás: Legjobb teliző
     const bestTeli = pickWinner(
         allIndivPlayers.filter(p => p.teliNum > 0),
-        (a, b) => {
-            if (b.teliNum !== a.teliNum) return b.teliNum - a.teliNum;
-            if (b.tarolNum !== a.tarolNum) return b.tarolNum - a.tarolNum;
-            if (b.totalNum !== a.totalNum) return b.totalNum - a.totalNum;
-            return a.uresNum - b.uresNum;
-        },
+        (a, b) => (b.teliNum - a.teliNum) || (b.tarolNum - a.tarolNum) || (b.totalNum - a.totalNum) || (a.uresNum - b.uresNum),
         (p) => `${p.teliNum} fa`
     );
 
-    // 3. prioritás: Legjobb taroló
     const bestTarol = pickWinner(
         allIndivPlayers.filter(p => p.tarolNum > 0),
-        (a, b) => {
-            if (b.tarolNum !== a.tarolNum) return b.tarolNum - a.tarolNum;
-            if (b.teliNum !== a.teliNum) return b.teliNum - a.teliNum;
-            if (b.totalNum !== a.totalNum) return b.totalNum - a.totalNum;
-            return a.uresNum - b.uresNum;
-        },
+        (a, b) => (b.tarolNum - a.tarolNum) || (b.teliNum - a.teliNum) || (b.totalNum - a.totalNum) || (a.uresNum - b.uresNum),
         (p) => `${p.tarolNum} fa`
     );
 
@@ -758,15 +787,79 @@ function fitCells(selector, baseFs, cssVarName, minRatio = 0.62) {
     cells.forEach(cell => {
         cell.style.removeProperty(cssVarName);
         cell.style.fontSize = `${baseFs}px`;
+        const row = cell.closest('tr');
+        const maxRowH = row ? Math.max(24, row.clientHeight - 4) : 0;
         if (cell.clientWidth <= 0) return;
 
         let currentFs = baseFs;
-        while (cell.scrollWidth > cell.clientWidth && currentFs > minFs) {
+        const fits = () => {
+            const tooTall = maxRowH > 0 && cell.scrollHeight > maxRowH;
+            const tooWide = cell.scrollWidth > cell.clientWidth + 2;
+            return !tooTall && !tooWide;
+        };
+
+        while (!fits() && currentFs > minFs) {
             currentFs = Math.max(minFs, +(currentFs - 0.5).toFixed(1));
             cell.style.fontSize = `${currentFs}px`;
         }
         cell.style.setProperty(cssVarName, `${currentFs}px`);
     });
+}
+
+function applyDynamicLayout() {
+    const container = document.getElementById('boardContainer');
+    const h1 = document.getElementById('mainTitle');
+    if (!container || !h1) return;
+
+    const w = container.clientWidth;
+    const h = container.clientHeight;
+    if (w <= 0 || h <= 0) return;
+
+    const isCompact = w < 1020 || h < 560;
+    container.classList.toggle('compact-layout', isCompact);
+
+    const padY = Math.max(6, Math.min(24, Math.round(h * 0.015)));
+    const padX = Math.max(8, Math.min(28, Math.round(w * 0.012)));
+    const gap = Math.max(5, Math.min(18, Math.round(Math.min(w, h) * 0.011)));
+    const headerH = isCompact ? 46 : Math.max(44, Math.min(92, Math.round(h * 0.068)));
+
+    container.style.setProperty('--pad-y', `${padY}px`);
+    container.style.setProperty('--pad-x', `${padX}px`);
+    container.style.setProperty('--gap', `${gap}px`);
+    container.style.setProperty('--header-h', `${headerH}px`);
+
+    const rowsFactor = activeRowsCount === 1 ? 1.32 : activeRowsCount === 2 ? 1.12 : 1.0;
+    const usableRowHeight = Math.max(120, (h - headerH - gap * Math.max(1, activeRowsCount)) / Math.max(1, activeRowsCount));
+    const tdFs = Math.max(11, Math.min(38, +(usableRowHeight * 0.105 * rowsFactor).toFixed(1)));
+    const thFs = Math.max(9.5, +(tdFs * 0.62).toFixed(1));
+    const boxTitleFs = Math.max(11, Math.min(32, +(headerH * 0.30).toFixed(1)));
+
+    container.style.setProperty('--td-fs', `${tdFs}px`);
+    container.style.setProperty('--th-fs', `${thFs}px`);
+    container.style.setProperty('--box-title-fs', `${boxTitleFs}px`);
+    container.style.setProperty('--award-label-fs', `${Math.max(9.5, +(tdFs * 0.50).toFixed(1))}px`);
+    container.style.setProperty('--award-winner-fs', `${Math.max(12, +(tdFs * 0.85).toFixed(1))}px`);
+    container.style.setProperty('--award-score-fs', `${Math.max(11.5, +(tdFs * 0.82).toFixed(1))}px`);
+    container.style.setProperty('--award-sub-fs', `${Math.max(9, +(tdFs * 0.48).toFixed(1))}px`);
+
+    const baseH1 = Math.max(18, Math.min(54, Math.round(Math.min(w * 0.026, headerH * 0.66))));
+    h1.classList.toggle('no-lines', w < 1480);
+    h1.style.setProperty('--h1-ls', w < 1280 ? '0.05em' : '0.12em');
+
+    let currentH1 = baseH1;
+    h1.style.setProperty('--h1-fs', `${currentH1}px`);
+    if (!isCompact) {
+        while (h1.scrollWidth > h1.clientWidth && currentH1 > 14) {
+            currentH1 = Math.max(14, +(currentH1 - 1).toFixed(1));
+            h1.style.setProperty('--h1-fs', `${currentH1}px`);
+        }
+    } else {
+        h1.style.setProperty('--h1-fs', `${Math.max(15, Math.min(28, Math.round(w * 0.042)))}px`);
+    }
+
+    fitCells('.name-col', tdFs, '--name-fs', 0.60);
+    fitCells('.team-col', tdFs, '--team-fs', 0.60);
+    fitCells('.indiv-team-col', +(tdFs * 0.92).toFixed(1), '--team-fs', 0.62);
 }
 
 function buildCategoryBoxHTML(cat) {
@@ -776,12 +869,7 @@ function buildCategoryBoxHTML(cat) {
         const rowsHTML = cat.awards.map(award => {
             const labelHTML = award.labelLines.map(line => `<span>${line}</span>`).join('');
             if (!award.winner) {
-                return `
-                    <div class="award-row">
-                        <div class="award-label">${labelHTML}</div>
-                        <div class="award-empty">Még nincs jogosult jelölt</div>
-                    </div>
-                `;
+                return `<div class="award-row"><div class="award-label">${labelHTML}</div><div class="award-empty">Még nincs jogosult jelölt</div></div>`;
             }
             return `
                 <div class="award-row">
@@ -815,7 +903,7 @@ function buildCategoryBoxHTML(cat) {
             ? cat.rows.map(team => `
                 <tr class="${getMedalClass(team.rank, team.totalNum)}">
                     <td class="rank-col">${team.rank}.</td>
-                    <td class="team-col">${team.name || '-'}</td>
+                    <td class="team-col" title="${team.name || '-'}"><span class="cell-clamp-2">${team.name || '-'}</span></td>
                     <td class="total-col ${getTeamTotalColorClass(team.totalNum)}">${team.totalNum}</td>
                 </tr>
             `).join('')
@@ -823,8 +911,8 @@ function buildCategoryBoxHTML(cat) {
         : cat.rows.map(player => `
             <tr class="${getMedalClass(player.rank, player.totalNum)}">
                 <td class="rank-col">${player.rank}.</td>
-                <td class="name-col">${player.name || '-'}</td>
-                <td class="indiv-team-col">${player.team || '-'}</td>
+                <td class="name-col" title="${player.name || '-'}"><span class="cell-clamp-2">${player.name || '-'}</span></td>
+                <td class="indiv-team-col" title="${player.team || '-'}"><span class="cell-clamp-2">${player.team || '-'}</span></td>
                 <td class="total-col ${getIndivTotalColorClass(player.totalNum)}">${player.totalNum}</td>
             </tr>
         `).join('');
@@ -844,11 +932,7 @@ function buildCategoryBoxHTML(cat) {
                 <span class="box-badge ${badgeClass}">${badgeText}</span>
             </div>
             <div class="box-table-wrap">
-                <table>
-                    ${colgroup}
-                    <thead>${thead}</thead>
-                    <tbody>${rowsHTML}</tbody>
-                </table>
+                <table>${colgroup}<thead>${thead}</thead><tbody>${rowsHTML}</tbody></table>
             </div>
         </section>
     `;
@@ -876,12 +960,7 @@ function renderAllCategories() {
 
         if (ranked.hasResults || womenTeam) {
             if (womenTeam) hasWomenTeamBox = true;
-            teamCats.push({
-                type: 'team',
-                title,
-                genderOrder: detectGenderOrder(title),
-                rows: ranked.rows
-            });
+            teamCats.push({ type: 'team', title, genderOrder: detectGenderOrder(title), rows: ranked.rows });
             for (const row of ranked.rows) {
                 if (row.rank <= 3 && row.totalNum > 0 && row.name) {
                     podiumBlockedNames.add(canonicalPlayerKey(row.name));
@@ -897,12 +976,7 @@ function renderAllCategories() {
             ? (Array.isArray(fallbackEntry[1].teams) ? fallbackEntry[1].teams : (fallbackEntry[1].teams ? Object.values(fallbackEntry[1].teams) : []))
             : [];
         const rankedFallback = rankTop3(fallbackItems, true);
-        teamCats.push({
-            type: 'team',
-            title: fallbackTitle,
-            genderOrder: 0,
-            rows: rankedFallback.rows
-        });
+        teamCats.push({ type: 'team', title: fallbackTitle, genderOrder: 0, rows: rankedFallback.rows });
     }
 
     const bestPlayerByKey = new Map();
@@ -915,12 +989,7 @@ function renderAllCategories() {
 
         const ranked = rankTop3(rawItems, false);
         if (ranked.hasResults) {
-            indivCats.push({
-                type: 'indiv',
-                title,
-                genderOrder,
-                rows: ranked.rows
-            });
+            indivCats.push({ type: 'indiv', title, genderOrder, rows: ranked.rows });
             for (const row of ranked.rows) {
                 if (row.rank <= 3 && row.totalNum > 0 && row.name) {
                     const key = canonicalPlayerKey(row.name);
@@ -940,7 +1009,6 @@ function renderAllCategories() {
                 uresNum: Number(p.ures) || 0
             };
             if (!hasAnyResult([normalizedPlayer])) continue;
-
             const key = canonicalPlayerKey(p.name);
             if (!key) continue;
             const existing = bestPlayerByKey.get(key);
@@ -952,12 +1020,8 @@ function renderAllCategories() {
 
     for (const [key, bestPlayer] of bestPlayerByKey.entries()) {
         allIndivPlayers.push(bestPlayer);
-
         if (!hasUpTag(bestPlayer.name)) continue;
-        // Ha a játékos dobogós valamelyik egyéni kategóriában,
-        // az utánpótlás rangsorban egyáltalán ne szerepeljen (a gyengébb eredményével sem)
         if (indivPodiumBlockedNames.has(key)) continue;
-
         if (bestPlayer.genderOrder === 0) upGirlsPool.push(bestPlayer);
         else if (bestPlayer.genderOrder === 1) upBoysPool.push(bestPlayer);
     }
@@ -969,9 +1033,7 @@ function renderAllCategories() {
     if (upGirlsRanked.hasResults) {
         bottomCats.push({ type: 'up', title: 'Utánpótlás Leány', rows: upGirlsRanked.rows });
         for (const row of upGirlsRanked.rows) {
-            if (row.rank <= 3 && row.totalNum > 0 && row.name) {
-                podiumBlockedNames.add(canonicalPlayerKey(row.name));
-            }
+            if (row.rank <= 3 && row.totalNum > 0 && row.name) podiumBlockedNames.add(canonicalPlayerKey(row.name));
         }
     }
 
@@ -979,9 +1041,7 @@ function renderAllCategories() {
     if (upBoysRanked.hasResults) {
         bottomCats.push({ type: 'up', title: 'Utánpótlás Fiú', rows: upBoysRanked.rows });
         for (const row of upBoysRanked.rows) {
-            if (row.rank <= 3 && row.totalNum > 0 && row.name) {
-                podiumBlockedNames.add(canonicalPlayerKey(row.name));
-            }
+            if (row.rank <= 3 && row.totalNum > 0 && row.name) podiumBlockedNames.add(canonicalPlayerKey(row.name));
         }
     }
 
@@ -990,79 +1050,46 @@ function renderAllCategories() {
         bottomCats.push({ type: 'special', title: 'Különdíjak', awards: specialAwards });
     }
 
-    const totalActiveCount = teamCats.length + indivCats.length + bottomCats.length;
-
     const teamRow = document.getElementById('teamRow');
     const indivRow = document.getElementById('indivRow');
     const bottomRow = document.getElementById('bottomRow');
 
-    if (totalActiveCount === 0) {
+    if (teamCats.length + indivCats.length + bottomCats.length === 0) {
+        activeRowsCount = 1;
         teamRow.classList.remove('hidden-row');
         teamRow.style.gridTemplateColumns = '1fr';
-        teamRow.innerHTML = `
-            <div class="category-box empty-board-box">
-                <h2 class="box-title">Még egyetlen kategóriában sincs rögzített eredmény</h2>
-            </div>
-        `;
+        teamRow.innerHTML = `<div class="category-box empty-board-box"><h2 class="box-title">Várakozás a Firebase adatokra / még nincs rögzített eredmény</h2></div>`;
         indivRow.classList.add('hidden-row');
         bottomRow.classList.add('hidden-row');
+        requestAnimationFrame(applyDynamicLayout);
         return;
     }
 
-    if (teamCats.length > 0) {
-        teamRow.classList.remove('hidden-row');
-        teamRow.style.gridTemplateColumns = teamCats.map(() => 'minmax(0, 0.78fr)').join(' ');
-        teamRow.innerHTML = teamCats.map(buildCategoryBoxHTML).join('');
-    } else {
-        teamRow.classList.add('hidden-row');
-        teamRow.innerHTML = '';
-    }
+    const toggleRow = (rowEl, cats, templateCol) => {
+        if (cats.length > 0) {
+            rowEl.classList.remove('hidden-row');
+            rowEl.style.gridTemplateColumns = cats.map(() => templateCol).join(' ');
+            rowEl.innerHTML = cats.map(buildCategoryBoxHTML).join('');
+        } else {
+            rowEl.classList.add('hidden-row');
+            rowEl.innerHTML = '';
+        }
+    };
 
-    if (indivCats.length > 0) {
-        indivRow.classList.remove('hidden-row');
-        indivRow.style.gridTemplateColumns = indivCats.map(() => 'minmax(0, 1.22fr)').join(' ');
-        indivRow.innerHTML = indivCats.map(buildCategoryBoxHTML).join('');
-    } else {
-        indivRow.classList.add('hidden-row');
-        indivRow.innerHTML = '';
-    }
+    toggleRow(teamRow, teamCats, 'minmax(0, 0.78fr)');
+    toggleRow(indivRow, indivCats, 'minmax(0, 1.22fr)');
+    toggleRow(bottomRow, bottomCats, 'minmax(0, 1fr)');
 
-    if (bottomCats.length > 0) {
-        bottomRow.classList.remove('hidden-row');
-        bottomRow.style.gridTemplateColumns = bottomCats.map(() => 'minmax(0, 1fr)').join(' ');
-        bottomRow.innerHTML = bottomCats.map(buildCategoryBoxHTML).join('');
-    } else {
-        bottomRow.classList.add('hidden-row');
-        bottomRow.innerHTML = '';
-    }
+    activeRowsCount = Math.max(1, [teamCats.length, indivCats.length, bottomCats.length].filter(n => n > 0).length);
 
-    const activeRowsCount = [teamCats.length, indivCats.length, bottomCats.length].filter(n => n > 0).length;
-    const tdFs = activeRowsCount === 1 ? 30 : activeRowsCount === 2 ? 25 : 22;
-    const thFs = Math.max(12, +(tdFs * 0.65).toFixed(1));
-    const titleFs = activeRowsCount === 1 ? 26 : activeRowsCount === 2 ? 21 : 18;
-
-    const boardRows = document.getElementById('boardRows');
-    boardRows.style.setProperty('--td-fs', `${tdFs}px`);
-    boardRows.style.setProperty('--th-fs', `${thFs}px`);
-    boardRows.style.setProperty('--box-title-fs', `${titleFs}px`);
-    boardRows.style.setProperty('--award-label-fs', `${Math.max(11, +(tdFs * 0.50).toFixed(1))}px`);
-    boardRows.style.setProperty('--award-winner-fs', `${Math.max(15, +(tdFs * 0.85).toFixed(1))}px`);
-    boardRows.style.setProperty('--award-score-fs', `${Math.max(14, +(tdFs * 0.82).toFixed(1))}px`);
-    boardRows.style.setProperty('--award-sub-fs', `${Math.max(10.5, +(tdFs * 0.48).toFixed(1))}px`);
-
-    requestAnimationFrame(() => {
-        fitCells('.name-col', tdFs, '--name-fs', 0.62);
-        fitCells('.team-col', tdFs, '--team-fs', 0.62);
-        fitCells('.indiv-team-col', +(tdFs * 0.92).toFixed(1), '--team-fs', 0.65);
-    });
+    requestAnimationFrame(applyDynamicLayout);
 }
 
-window.addEventListener('resize', () => {
-    const tdFs = parseFloat(getComputedStyle(document.getElementById('boardRows')).getPropertyValue('--td-fs')) || 22;
-    fitCells('.name-col', tdFs, '--name-fs', 0.62);
-    fitCells('.team-col', tdFs, '--team-fs', 0.62);
-    fitCells('.indiv-team-col', +(tdFs * 0.92).toFixed(1), '--team-fs', 0.65);
-});
+renderAllCategories();
+
+const resizeObserver = new ResizeObserver(() => requestAnimationFrame(applyDynamicLayout));
+resizeObserver.observe(document.getElementById('boardContainer'));
+window.addEventListener('resize', () => requestAnimationFrame(applyDynamicLayout));
 </script>
 </body>
 </html>
