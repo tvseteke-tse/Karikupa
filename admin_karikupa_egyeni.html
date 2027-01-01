@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Karácsony kupa 2027. - Adminisztráció</title>
+<title>Karácsony kupa 2026. - Adminisztráció</title>
 <style>
     body { font-family: sans-serif; background: #121212; color: white; padding: 15px; margin: 0; }
     
@@ -33,7 +33,9 @@
 
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 12px; }
     .card { background: #1e1e1e; padding: 10px; border-radius: 6px; border: 1px solid #333; }
-    .card-header { display: flex; justify-content: space-between; margin-bottom: 8px; font-weight: bold; color: #8b949e; }
+    .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-weight: bold; color: #8b949e; }
+    .up-label { display: inline-flex; align-items: center; gap: 5px; font-size: 0.85rem; color: #3fb950; cursor: pointer; user-select: none; }
+    .up-label input[type="checkbox"] { width: 15px; height: 15px; accent-color: #3fb950; cursor: pointer; margin: 0; }
     .row { display: flex; gap: 5px; align-items: center; margin-bottom: 6px; }
     input[type="text"].p-name { flex: 1; background: #2a2a2a; border: 1px solid #444; color: white; padding: 6px; border-radius: 4px; font-weight: bold; }
     input[type="text"].p-team { flex: 1; background: #2a2a2a; border: 1px solid #444; color: #3fb950; padding: 6px; border-radius: 4px; }
@@ -215,9 +217,16 @@ function createPlayerCardElement(data = {}) {
     const teli = data.teli_arr || [0,0,0,0];
     const tarol = data.tarol_arr || [0,0,0,0];
     const ures = data.ures_arr || [0,0,0,0];
+    const isUpChecked = data.isUp ? 'checked' : '';
 
     card.innerHTML = `
-        <div class="card-header"><span>#1 Játékos</span></div>
+        <div class="card-header">
+            <span>#1 Játékos</span>
+            <label class="up-label">
+                <input type="checkbox" class="p-up" ${isUpChecked} onchange="sendData()">
+                up.
+            </label>
+        </div>
         <div class="row">
             <input type="text" class="p-name" placeholder="Játékos neve" value="${data.name || ''}" oninput="sendData()">
             <input type="text" class="p-team" placeholder="Csapat / Egyesület" value="${data.team || ''}" oninput="sendData()">
@@ -271,7 +280,6 @@ function removeLastPlayer() {
     const cards = Array.from(container.querySelectorAll('.card'));
     if (cards.length <= 1) { alert("Legalább 1 játékosnak maradnia kell!"); return; }
 
-    // A legutoljára hozzáadott (legmagasabb createdAt értékű, vagy az első) kártya kiválasztása
     let targetCard = cards[0];
     let maxTs = Number(cards[0].dataset.createdAt) || 0;
 
@@ -296,6 +304,7 @@ function sendData() {
     cards.forEach((card, idx) => {
         const name = card.querySelector('.p-name').value;
         const team = card.querySelector('.p-team').value;
+        const isUp = Boolean(card.querySelector('.p-up')?.checked);
         let totalTeli = 0, totalTarol = 0, totalUres = 0;
         const sets = [];
         const teli_arr = [], tarol_arr = [], ures_arr = [];
@@ -314,6 +323,7 @@ function sendData() {
             id: idx + 1,
             name: name || `Játékos ${idx + 1}`,
             team: team || '-',
+            isUp: isUp,
             sets: sets,
             teli: totalTeli,
             tarol: totalTarol,
