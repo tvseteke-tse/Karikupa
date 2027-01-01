@@ -390,17 +390,29 @@
     tr:last-child td { border-bottom: none; }
 
     /* Csapat oszlopok (# | Csapat | Össz.) */
-    .t-col-rank  { width: 11%; }
-    .t-col-team  { width: 61%; }
+    .t-col-rank  { width: 12%; }
+    .t-col-team  { width: 60%; }
     .t-col-total { width: 28%; }
 
     /* Egyéni oszlopok (# | Név | Csapat | Össz.) */
-    .i-col-rank  { width: 10%; }
-    .i-col-name  { width: 35%; }
-    .i-col-team  { width: 30%; }
+    .i-col-rank  { width: 11%; }
+    .i-col-name  { width: 33%; }
+    .i-col-team  { width: 31%; }
     .i-col-total { width: 25%; }
 
-    .rank-col { color: #ffffff; }
+    .rank-col {
+        color: #ffffff;
+        white-space: nowrap;
+        overflow: visible;
+        text-overflow: clip;
+        padding-left: 3px;
+        padding-right: 1px;
+        font-size: calc(var(--td-fs) * 0.90);
+    }
+    th.rank-col {
+        padding-left: 2px;
+        padding-right: 2px;
+    }
     .name-col,
     .team-col,
     .indiv-team-col {
@@ -413,7 +425,7 @@
     }
     .name-col {
         color: #ffff00;
-        font-size: var(--name-fs, var(--td-fs));
+        font-size: var(--name-fs, calc(var(--td-fs) * 0.90));
     }
     .team-col {
         color: #00ff66;
@@ -421,7 +433,7 @@
     }
     .indiv-team-col {
         color: #00ff66;
-        font-size: var(--team-fs, calc(var(--td-fs) * 0.92));
+        font-size: var(--team-fs, calc(var(--td-fs) * 0.88));
     }
     .cell-clamp-2 {
         display: -webkit-box;
@@ -815,7 +827,7 @@ function computeSpecialAwards(allIndivPlayers, podiumBlockedNames) {
     ];
 }
 
-function fitCells(selector, baseFs, cssVarName, minRatio = 0.52) {
+function fitCells(selector, baseFs, cssVarName, minRatio = 0.48) {
     const cells = document.querySelectorAll(selector);
     const minFs = Math.max(9, baseFs * minRatio);
 
@@ -869,7 +881,7 @@ function applyDynamicLayout() {
 
     const rowsFactor = activeRowsCount === 1 ? 1.25 : activeRowsCount === 2 ? 1.08 : 0.96;
     const usableRowHeight = Math.max(120, (h - headerH - gap * Math.max(1, activeRowsCount)) / Math.max(1, activeRowsCount));
-    const tdFs = Math.max(10.5, Math.min(34, +(usableRowHeight * 0.095 * rowsFactor).toFixed(1)));
+    const tdFs = Math.max(10.5, Math.min(34, +(usableRowHeight * 0.090 * rowsFactor).toFixed(1)));
     const thFs = Math.max(9.5, +(tdFs * 0.62).toFixed(1));
     const boxTitleFs = Math.max(11, Math.min(30, +(headerH * 0.28).toFixed(1)));
 
@@ -896,9 +908,9 @@ function applyDynamicLayout() {
         h1.style.setProperty('--h1-fs', `${Math.max(15, Math.min(28, Math.round(w * 0.042)))}px`);
     }
 
-    fitCells('.name-col', tdFs, '--name-fs', 0.52);
+    fitCells('.name-col', +(tdFs * 0.88).toFixed(1), '--name-fs', 0.48);
     fitCells('.team-col', tdFs, '--team-fs', 0.52);
-    fitCells('.indiv-team-col', +(tdFs * 0.92).toFixed(1), '--team-fs', 0.54);
+    fitCells('.indiv-team-col', +(tdFs * 0.86).toFixed(1), '--team-fs', 0.50);
 }
 
 function buildCategoryBoxHTML(cat) {
