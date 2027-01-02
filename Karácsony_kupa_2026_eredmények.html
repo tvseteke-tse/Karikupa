@@ -5,9 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Karácsony kupa 2026. - Összesített Élő Ranglista</title>
 <style>
-- { box-sizing: border-box; }
+    * { box-sizing: border-box; }
     html, body {
         width: 100%;
+        max-width: 100vw;
         min-height: 100vh;
         margin: 0;
         padding: 0;
@@ -26,19 +27,20 @@
 
     .board-container {
         width: 100%;
+        max-width: 100%;
         min-height: 100vh;
         display: flex;
         flex-direction: column;
         background: #001c47;
-        border: clamp(2px, 0.25vw, 4px) solid #0044aa;
-        padding: clamp(8px, 1.1vh, 14px) clamp(8px, 1.2vw, 18px);
+        border: clamp(2px, 0.2vw, 4px) solid #0044aa;
+        padding: clamp(8px, 1vh, 14px) clamp(10px, 1vw, 18px);
         box-shadow: inset 0 0 25px rgba(0, 50, 150, 0.6);
     }
 
     body.desktop-fit .board-container {
         height: 100vh;
         min-height: 100vh;
-        padding: 6px 10px;
+        padding: 8px 14px;
         overflow: hidden;
     }
 
@@ -46,10 +48,11 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 8px;
-        margin-bottom: clamp(6px, 0.9vh, 12px);
+        gap: 10px;
+        margin-bottom: clamp(6px, 0.8vh, 12px);
         flex-shrink: 0;
         flex-wrap: wrap;
+        min-width: 0;
     }
 
     .header-left {
@@ -57,6 +60,7 @@
         align-items: center;
         gap: 6px;
         flex-wrap: wrap;
+        flex-shrink: 0;
     }
 
     .status-dot {
@@ -78,10 +82,10 @@
         background: #002b66;
         color: #ffffff;
         border: 1px solid #0044aa;
-        padding: 5px 9px;
+        padding: 5px 10px;
         border-radius: 5px;
         cursor: pointer;
-        font-size: clamp(0.75rem, 0.9vw, 0.95rem);
+        font-size: clamp(0.75rem, 0.85vw, 0.95rem);
         font-weight: bold;
         transition: all 0.15s ease;
         white-space: nowrap;
@@ -100,7 +104,7 @@
         border: 1px solid #ffff00;
         padding: 4px 8px;
         border-radius: 4px;
-        font-size: clamp(0.7rem, 0.82vw, 0.88rem);
+        font-size: clamp(0.7rem, 0.8vw, 0.88rem);
         font-weight: bold;
         letter-spacing: 0.8px;
         text-transform: uppercase;
@@ -110,40 +114,48 @@
     h1 {
         text-align: center;
         margin: 0;
-        font-size: clamp(1.05rem, 1.85vw, 2.1rem);
+        font-size: clamp(1.05rem, 1.75vw, 2.05rem);
         color: #ffff00;
-        letter-spacing: clamp(0.5px, 0.15vw, 2.5px);
+        letter-spacing: clamp(0.5px, 0.12vw, 2px);
         text-transform: uppercase;
         text-shadow: 0 0 10px rgba(255, 255, 0, 0.4);
         padding: 2px 8px;
         flex: 1 1 auto;
         min-width: 0;
         line-height: 1.15;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
     }
 
     .header-right {
         text-align: right;
-        font-size: clamp(1rem, 1.55vw, 1.65rem);
+        font-size: clamp(1rem, 1.45vw, 1.6rem);
         font-weight: bold;
         color: #ffff00;
         font-family: 'Courier New', Courier, monospace;
         text-shadow: 0 0 8px rgba(255, 255, 0, 0.3);
         white-space: nowrap;
+        flex-shrink: 0;
+        min-width: 68px;
     }
 
     .content-area {
         flex: 1 1 auto;
         min-height: 0;
         width: 100%;
+        max-width: 100%;
         display: flex;
+        overflow: hidden;
     }
 
     .columns-wrapper {
         display: grid;
         grid-template-columns: repeat(var(--cols, 1), minmax(0, 1fr));
         width: 100%;
+        max-width: 100%;
         min-height: 100%;
-        gap: clamp(8px, 1vw, 16px);
+        gap: clamp(8px, 0.85vw, 16px);
         align-items: stretch;
     }
 
@@ -155,11 +167,13 @@
     .column-panel {
         border-left: 1px solid rgba(0, 68, 170, 0.5);
         border-right: 1px solid rgba(0, 68, 170, 0.5);
-        padding: 0 4px;
+        padding: 0 6px;
         min-width: 0;
+        max-width: 100%;
         min-height: 0;
         display: flex;
         flex-direction: column;
+        overflow: hidden;
     }
 
     .panel-subtitle {
@@ -170,15 +184,19 @@
         border-radius: 4px;
         padding: 5px 8px;
         margin-bottom: 6px;
-        font-size: clamp(0.8rem, 1vw, 1.08rem);
+        font-size: clamp(0.78rem, 0.95vw, 1.05rem);
         font-weight: bold;
-        letter-spacing: 1px;
+        letter-spacing: 0.8px;
         text-transform: uppercase;
         flex-shrink: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
     }
 
     table {
         width: 100%;
+        max-width: 100%;
         border-collapse: collapse;
         font-family: 'Courier New', Courier, monospace;
         table-layout: fixed;
@@ -187,8 +205,8 @@
     th {
         color: #ffff00;
         border-bottom: 2px solid #0044aa;
-        padding: var(--header-py, 8px) 3px;
-        font-size: var(--header-fs, 0.92rem);
+        padding: var(--header-py, 7px) 3px;
+        font-size: var(--header-fs, 0.9rem);
         text-align: center;
         white-space: nowrap;
         overflow: hidden;
@@ -198,10 +216,10 @@
     }
 
     td {
-        padding: var(--row-py, 7px) 3px;
+        padding: var(--row-py, 6px) 3px;
         text-align: center;
         border-bottom: 1px solid #002b66;
-        font-size: var(--row-fs, 1.05rem);
+        font-size: var(--row-fs, 1rem);
         font-weight: bold;
         white-space: nowrap;
         overflow: hidden;
@@ -210,28 +228,28 @@
         vertical-align: middle;
     }
 
-    /* Asztali oszlopszélességek (keskeny csapatnév oszlopok) */
-    .t-col-rank  { width: 11%; }
-    .t-col-team  { width: 27%; }
+    /* Asztali / 1080p oszlopszélességek */
+    .t-col-rank  { width: 10%; }
+    .t-col-team  { width: 28%; }
     .t-col-total { width: 20%; }
     .t-col-teli  { width: 14%; }
     .t-col-tarol { width: 14%; }
     .t-col-ures  { width: 14%; }
 
-    .i-col-rank  { width: 9%; }
-    .i-col-name  { width: 31%; }
-    .i-col-team  { width: 15%; }
-    .i-col-total { width: 16%; }
-    .i-col-teli  { width: 10%; }
-    .i-col-tarol { width: 10%; }
-    .i-col-ures  { width: 9%; }
+    .i-col-rank  { width: 8%; }
+    .i-col-name  { width: 34%; }
+    .i-col-team  { width: 18%; }
+    .i-col-total { width: 14%; }
+    .i-col-teli  { width: 9%; }
+    .i-col-tarol { width: 9%; }
+    .i-col-ures  { width: 8%; }
 
     .rank-col { color: #ffffff; text-align: center; }
     .name-col {
         text-align: left;
         font-family: sans-serif;
         color: #ffff00;
-        font-size: var(--name-fs, var(--row-fs, 1.05rem));
+        font-size: var(--name-fs, var(--row-fs, 1rem));
     }
     .player-name-text {
         overflow: hidden;
@@ -241,10 +259,10 @@
     }
     .up-badge {
         display: inline-block;
-        margin-left: 5px;
+        margin-left: 4px;
         padding: 0 4px;
-        font-size: 0.72em;
-        line-height: 1.25;
+        font-size: 0.7em;
+        line-height: 1.2;
         font-family: 'Segoe UI', Arial, sans-serif;
         font-weight: 800;
         color: #00122e;
@@ -258,16 +276,16 @@
         text-align: left;
         font-family: sans-serif;
         color: #00ff66;
-        font-size: var(--team-fs, var(--row-fs, 1.05rem));
+        font-size: var(--team-fs, var(--row-fs, 1rem));
     }
     .indiv-team-col {
         text-align: left;
         font-family: sans-serif;
         color: #00ff66;
-        font-size: var(--team-fs, calc(var(--row-fs, 1.05rem) * 0.9));
+        font-size: var(--team-fs, calc(var(--row-fs, 1rem) * 0.9));
     }
     .stat-col { color: #8b949e; }
-    .total-col { font-weight: bold; font-size: calc(var(--row-fs, 1.05rem) * 1.06); }
+    .total-col { font-weight: bold; font-size: calc(var(--row-fs, 1rem) * 1.05); }
 
     .color-green  { color: #00ff66 !important; text-shadow: 0 0 5px rgba(0, 255, 102, 0.4); }
     .color-yellow { color: #ffff00 !important; text-shadow: 0 0 5px rgba(255, 255, 0, 0.4); }
@@ -277,36 +295,27 @@
     tr.medal-1 {
         background: linear-gradient(90deg, rgba(255, 215, 0, 0.34) 0%, rgba(255, 215, 0, 0.11) 65%, rgba(0, 68, 170, 0.22) 100%);
     }
-    tr.medal-1 td:first-child {
-        border-left: 4px solid #ffd700;
-    }
+    tr.medal-1 td:first-child { border-left: 4px solid #ffd700; }
     tr.medal-1 .rank-col {
         color: #ffd700;
-        font-size: calc(var(--row-fs, 1.05rem) * 1.04);
         text-shadow: 0 0 8px rgba(255, 215, 0, 0.65);
     }
 
     tr.medal-2 {
         background: linear-gradient(90deg, rgba(216, 226, 236, 0.30) 0%, rgba(216, 226, 236, 0.09) 65%, rgba(0, 68, 170, 0.22) 100%);
     }
-    tr.medal-2 td:first-child {
-        border-left: 4px solid #d8e2ec;
-    }
+    tr.medal-2 td:first-child { border-left: 4px solid #d8e2ec; }
     tr.medal-2 .rank-col {
         color: #e6eef7;
-        font-size: calc(var(--row-fs, 1.05rem) * 1.03);
         text-shadow: 0 0 8px rgba(216, 226, 236, 0.55);
     }
 
     tr.medal-3 {
         background: linear-gradient(90deg, rgba(205, 127, 50, 0.32) 0%, rgba(205, 127, 50, 0.10) 65%, rgba(0, 68, 170, 0.22) 100%);
     }
-    tr.medal-3 td:first-child {
-        border-left: 4px solid #cd7f32;
-    }
+    tr.medal-3 td:first-child { border-left: 4px solid #cd7f32; }
     tr.medal-3 .rank-col {
         color: #e09a58;
-        font-size: calc(var(--row-fs, 1.05rem) * 1.03);
         text-shadow: 0 0 8px rgba(205, 127, 50, 0.55);
     }
 
@@ -326,6 +335,9 @@
         body.desktop-fit .columns-wrapper {
             height: auto;
         }
+        .content-area {
+            overflow: visible;
+        }
         header {
             gap: 6px;
         }
@@ -335,6 +347,7 @@
             font-size: 1rem;
             letter-spacing: 0.5px;
             margin-top: 2px;
+            white-space: normal;
         }
         .header-right {
             font-size: 1rem;
@@ -346,6 +359,7 @@
             padding: 0;
             margin-bottom: 14px;
             height: auto;
+            overflow: visible;
         }
         th, td {
             padding: 11px 2px;
@@ -924,7 +938,7 @@ function fitTextCells(baseFs) {
     fitCells('.indiv-team-col', +(baseFs * 0.9).toFixed(1), '--team-fs', 0.65);
 }
 
-// Biztonságos illesztés: soha nem vág le sort, de kitölti a rendelkezésre álló magasságot
+// 1080p-re optimalizált illesztés: soha nem vág le sort és nem lóg ki a jobb szélen
 function fitLayoutSafely(baseFs, basePy) {
     const wrapper = document.getElementById('columnsWrapper');
     const contentArea = document.getElementById('contentArea');
@@ -940,14 +954,18 @@ function fitLayoutSafely(baseFs, basePy) {
     wrapper.style.setProperty('--row-py', `${py}px`);
 
     const maxH = contentArea.clientHeight;
+    const maxW = contentArea.clientWidth;
     let guard = 0;
 
-    while (guard < 24 && (py > 1.5 || fs > 9.5)) {
+    while (guard < 28 && (py > 1.5 || fs > 9.5)) {
         const panels = Array.from(wrapper.querySelectorAll('.column-panel'));
-        const overflows = panels.some(p => p.scrollHeight > maxH + 1);
-        if (!overflows) break;
+        const overflowsV = panels.some(p => p.scrollHeight > maxH + 1);
+        const overflowsH = wrapper.scrollWidth > maxW + 1 || panels.some(p => p.scrollWidth > p.clientWidth + 1);
+        if (!overflowsV && !overflowsH) break;
 
-        if (py > 2) {
+        if (overflowsH && fs > 9.5) {
+            fs = Math.max(9.5, +(fs - 0.5).toFixed(1));
+        } else if (py > 2) {
             py = Math.max(1.5, +(py - 1).toFixed(1));
         } else {
             fs = Math.max(9.5, +(fs - 0.5).toFixed(1));
@@ -957,7 +975,6 @@ function fitLayoutSafely(baseFs, basePy) {
         guard++;
     }
 
-    // Ha még mindig túl magas (extrém sok sor), engedjük a görgetést, hogy ne hiányozzon egyetlen név sem
     const stillOverflows = Array.from(wrapper.querySelectorAll('.column-panel'))
         .some(p => p.scrollHeight > maxH + 2);
     document.body.classList.toggle('desktop-fit', !stillOverflows);
@@ -996,9 +1013,9 @@ function renderCurrentCategory() {
 
         const maxLen = Math.max(1, womenRanked.length, unregRanked.length, regRanked.length);
         const cols = mobile ? 1 : 3;
-        const fs = mobile ? (availW < 400 ? 12.5 : 14.5) : Math.min(22, Math.max(12.5, Math.round((availW / 115) * 10) / 10));
-        const py = mobile ? 11 : Math.max(4, Math.min(18, Math.round((window.innerHeight / (maxLen * 3.1)) * 10) / 10));
-        const hfs = mobile ? (availW < 400 ? 10.5 : 12) : Math.max(11, Math.round(fs * 0.86 * 10) / 10);
+        const fs = mobile ? (availW < 400 ? 12.5 : 14.5) : Math.min(20, Math.max(12, Math.round((availW / 128) * 10) / 10));
+        const py = mobile ? 11 : Math.max(4, Math.min(16, Math.round((window.innerHeight / (maxLen * 3.1)) * 10) / 10));
+        const hfs = mobile ? (availW < 400 ? 10.5 : 12) : Math.max(11, Math.round(fs * 0.85 * 10) / 10);
         const hpy = mobile ? 9 : 6;
 
         wrapper.style.setProperty('--cols', cols);
@@ -1039,9 +1056,9 @@ function renderCurrentCategory() {
 
         const maxLen = Math.max(1, regRanked.length, unregRanked.length);
         const cols = mobile ? 1 : 2;
-        const fs = mobile ? (availW < 400 ? 12.5 : 14.5) : Math.min(21, Math.max(13, Math.round((availW / 105) * 10) / 10));
-        const py = mobile ? 11 : Math.max(4, Math.min(16, Math.round((window.innerHeight / (maxLen * 3.1)) * 10) / 10));
-        const hfs = mobile ? (availW < 400 ? 10.5 : 12) : Math.max(11, Math.round(fs * 0.86 * 10) / 10);
+        const fs = mobile ? (availW < 400 ? 12.5 : 14.5) : Math.min(18, Math.max(12, Math.round((availW / 122) * 10) / 10));
+        const py = mobile ? 11 : Math.max(4, Math.min(14, Math.round((window.innerHeight / (maxLen * 3.2)) * 10) / 10));
+        const hfs = mobile ? (availW < 400 ? 10.5 : 12) : Math.max(11, Math.round(fs * 0.85 * 10) / 10);
         const hpy = mobile ? 9 : 6;
 
         wrapper.style.setProperty('--cols', cols);
@@ -1086,8 +1103,8 @@ function renderCurrentCategory() {
         const maxRowsPerCol = mobile ? pageRows.length : UNREG_MEN_ROWS_PER_COL;
         const columns = fillColumnsSequentially(pageRows, maxRowsPerCol, cols);
 
-        const fs = mobile ? (availW < 400 ? 12.5 : 14.5) : Math.min(18, Math.max(12, Math.round((availW / 125) * 10) / 10));
-        const py = mobile ? 11 : Math.max(5, Math.min(12, Math.round((window.innerHeight / 85) * 10) / 10));
+        const fs = mobile ? (availW < 400 ? 12.5 : 14.5) : Math.min(17, Math.max(11.5, Math.round((availW / 135) * 10) / 10));
+        const py = mobile ? 11 : Math.max(5, Math.min(11, Math.round((window.innerHeight / 88) * 10) / 10));
         const hfs = mobile ? (availW < 400 ? 10.5 : 12) : 12;
 
         wrapper.style.setProperty('--cols', cols);
@@ -1128,9 +1145,9 @@ function renderCurrentCategory() {
     const maxRowsPerCol = Math.max(1, Math.ceil(ranked.length / cols));
     const columns = fillColumnsSequentially(ranked, maxRowsPerCol, cols);
 
-    const fs = mobile ? (availW < 400 ? 12.5 : 14.5) : Math.min(20, Math.max(12.5, Math.round((availW / 115) * 10) / 10));
-    const py = mobile ? 11 : Math.max(5, Math.min(16, Math.round((window.innerHeight / (maxRowsPerCol * 3.2)) * 10) / 10));
-    const hfs = mobile ? (availW < 400 ? 10.5 : 12) : 12.5;
+    const fs = mobile ? (availW < 400 ? 12.5 : 14.5) : Math.min(18, Math.max(12, Math.round((availW / 128) * 10) / 10));
+    const py = mobile ? 11 : Math.max(5, Math.min(15, Math.round((window.innerHeight / (maxRowsPerCol * 3.2)) * 10) / 10));
+    const hfs = mobile ? (availW < 400 ? 10.5 : 12) : 12;
 
     wrapper.style.setProperty('--cols', cols);
     wrapper.style.setProperty('--row-fs', `${fs}px`);
